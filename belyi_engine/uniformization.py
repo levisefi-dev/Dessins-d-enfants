@@ -637,6 +637,18 @@ def _fit_and_normalize_hyperelliptic_general(
                     u_roots_list.append((a * r + b) / denom)
             u_roots = np.array(u_roots_list, dtype=np.complex128)
 
+        # Si la curva normalizada tiene forma binomial y^2 = x^d + c_0 (todos los términos
+        # intermedios nulos y c_0 != 0), reescalar x -> x / (-c_0)^{1/d} para obtener exactamente y^2 = x^d - 1!
+        poly_raw = np.poly(u_roots)
+        if len(poly_raw) >= 4 and abs(poly_raw[-1]) > 1e-6:
+            mid_max = float(np.max(np.abs(poly_raw[1:-1]))) if len(poly_raw) > 2 else 0.0
+            if mid_max < 2e-2 * max(1.0, abs(poly_raw[-1])):
+                deg_bin = len(poly_raw) - 1
+                s_bin = (-complex(poly_raw[-1])) ** (1.0 / deg_bin)
+                if abs(s_bin) > 1e-8:
+                    a, b = a / s_bin, b / s_bin
+                    u_roots = u_roots / s_bin
+
         poly_desc = np.poly(u_roots)
         snap_tol = 8e-3 if fit_err < 2e-3 else 1e-3
         poly_desc = np.where(np.abs(poly_desc) < snap_tol, 0.0, poly_desc)
