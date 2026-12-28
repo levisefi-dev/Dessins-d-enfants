@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dessin Belyi Studio — Categorías de Galois, Pares de Belyi y Teselaciones 3D</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Barra superior -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-title">Dessin Belyi Studio</span>
+        <span class="brand-sub">WebAssembly · Pyodide + Three.js</span>
+      </div>
+
+      <div class="toolbar-controls">
+        <label class="ctrl-label" for="preset-select">Ejemplo:</label>
+        <select id="preset-select" class="ctrl-select" disabled>
+          <option>Cargando motor matemático (Pyodide)…</option>
+        </select>
+
+        <button id="btn-perm-dialog" class="btn btn-secondary" disabled>Editar (σ₀, σ₁)…</button>
+
+        <label class="ctrl-label" for="res-select">Resolución:</label>
+        <select id="res-select" class="ctrl-select ctrl-select-sm" disabled>
+          <option value="2">Media (subdiv 2)</option>
+          <option value="3" selected>Alta (subdiv 3)</option>
+        </select>
+
+        <button id="btn-compute" class="btn btn-primary" disabled>
+          ▶ Calcular Par de Belyi y Teselación 3D
+        </button>
+
+        <a id="paper-link" class="btn btn-ghost" href="./docs/dessin_belyi_studio_paper.pdf" target="_blank" rel="noopener">
+          📄 Paper PDF
+        </a>
+      </div>
+    </header>
+
+    <!-- Espacio de trabajo de 3 paneles -->
+    <main class="workspace">
+      <!-- Panel Izquierdo: Editor 2D -->
+      <section class="panel panel-editor">
+        <div class="panel-header">
+          <h2>Editor 2D de Grafo Bipartito (Dessin d'Enfant)</h2>
+        </div>
+        <div class="editor-tools">
+          <button class="tool-btn" data-mode="white" title="Añadir vértice blanco ○ (preimagen de 0)">○ Blanco</button>
+          <button class="tool-btn" data-mode="black" title="Añadir vértice negro ● (preimagen de 1)">● Negro</button>
+          <button class="tool-btn active" data-mode="edge" title="Conectar vértice blanco ○ con negro ●">╱ Arista</button>
+          <button class="tool-btn" data-mode="move" title="Arrastrar vértices">✥ Mover</button>
+          <button class="tool-btn" data-mode="delete" title="Borrar vértice o arista">✕ Borrar</button>
+          <button id="btn-clear" class="tool-btn btn-danger-soft" title="Limpiar lienzo">Limpiar</button>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="graph-canvas"></canvas>
+        </div>
+        <p class="panel-hint">
+          Consejo: añade vértices ○ y ●, únelos con <b>Arista</b> (aristas múltiples se curvan automáticamente) y pulsa <b>Calcular</b>. Para grafos no planares de género g ≥ 1, usa <b>Editar (σ₀, σ₁)…</b>
+        </p>
+      </section>
+
+      <!-- Panel Central: Visor 3D + Disco de Poincaré -->
+      <section class="panel panel-viewport">
+        <div class="panel-header viewport-header">
+          <h2 id="viewport-title">Superficie 3D de Género g y Teselación Bipartita T(D)</h2>
+          <div class="viewport-actions">
+            <button id="btn-view-mode" class="btn btn-chip" disabled title="Alternar entre superficie 3D y disco de Poincaré 𝔻 (para g ≥ 2)">
+              Vista 𝔻 (Poincaré)
+            </button>
+            <button id="btn-reset-cam" class="btn btn-chip">Centrar cámara</button>
+            <button id="btn-save-png" class="btn btn-chip">Guardar PNG</button>
+          </div>
+        </div>
+
+        <div class="viewport-stage">
+          <div id="three-container"></div>
+          <canvas id="poincare-canvas" class="hidden"></canvas>
+
+          <!-- Overlay de carga inicial de Pyodide -->
+          <div id="boot-overlay" class="overlay">
+            <div class="overlay-card">
+              <div class="spinner"></div>
+              <h3 id="boot-title">Inicializando Dessin Belyi Studio</h3>
+              <p id="boot-status">Descargando Pyodide (Python + NumPy + SciPy en WebAssembly)…</p>
+              <div class="progress-bar"><div id="boot-progress" class="progress-fill"></div></div>
+            </div>
+          </div>
+
+          <!-- Indicador discreto de cálculo -->
+          <div id="compute-pill" class="compute-pill hidden">
+            <span class="spinner-sm"></span>
+            <span id="compute-pill-text">Calculando par de Belyi…</span>
+          </div>
+        </div>
+
+        <div class="layer-toggles">
+          <label><input type="checkbox" id="chk-tess" checked /> Teselación ℍ±</label>
+          <label><input type="checkbox" id="chk-dessin" checked /> Grafo D</label>
+          <label><input type="checkbox" id="chk-rays" checked /> Rayos reales</label>
+          <label><input type="checkbox" id="chk-verts" checked /> Vértices ○/●</label>
+          <label><input type="checkbox" id="chk-faces" checked /> Centros ×</label>
+          <label><input type="checkbox" id="chk-wire" /> Malla</label>
+          <label><input type="checkbox" id="chk-autorot" /> Auto-rotar</label>
+        </div>
+      </section>
+
+      <!-- Panel Derecho: Inspector Matemático -->
+      <section class="panel panel-inspector">
+        <div class="panel-header">
+          <h2>Inspector Matemático (Categoría de Galois)</h2>
+        </div>
+        <div id="inspector-badge" class="inspector-badge">
+          Inicializando motor matemático puro <code>belyi_engine</code>…
+        </div>
+        <pre id="inspector-output" class="inspector-output">Esperando inicialización de Pyodide…</pre>
+      </section>
+    </main>
+
+    <!-- Barra de estado -->
+    <footer class="statusbar">
+      <span id="status-text">Cargando entorno Python WebAssembly…</span>
+      <span class="status-meta">Motor puro: <code>belyi_engine/</code> (NumPy + SciPy) · Sin servidor backend</span>
+    </footer>
+  </div>
+
+  <!-- Diálogo modal para editar (sigma_0, sigma_1) -->
+  <div id="perm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="perm-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="perm-modal-title">Editor Directo de Permutaciones (σ₀, σ₁) ∈ Σ_N</h3>
+        <button id="btn-perm-close" class="btn-icon" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="modal-desc">
+        Introduce los ciclos disjuntos (1-indexados) de <code>σ₀</code> (vértices blancos ○) y <code>σ₁</code> (vértices negros ●).
+        Ejemplo (Cuártica de Klein, g = 3): <code>σ₀ = (1,2,3,4,5,6,7)</code>, <code>σ₁ = (1,3,5,7,2,4,6)</code>.
+      </p>
+      <div class="form-group">
+        <label for="input-s0">σ₀ (blancos ○):</label>
+        <input id="input-s0" type="text" placeholder="(1,2,3,4,5,6)(7,8,9,10,11,12)" />
+      </div>
+      <div class="form-group">
+        <label for="input-s1">σ₁ (negros ●):</label>
+        <input id="input-s1" type="text" placeholder="(1,7)(2,8)(3,9)(4,10)(5,11)(6,12)" />
+      </div>
+      <p id="perm-error" class="form-error hidden"></p>
+      <div class="modal-actions">
+        <button id="btn-perm-cancel" class="btn btn-secondary">Cancelar</button>
+        <button id="btn-perm-apply" class="btn btn-primary">Aplicar y Calcular</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

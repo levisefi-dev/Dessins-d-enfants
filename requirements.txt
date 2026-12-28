@@ -1,0 +1,4 @@
+numpy>=2.0
+scipy>=1.14
+PyQt6>=6.6
+vispy>=0.14

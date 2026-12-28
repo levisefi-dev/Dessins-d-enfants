@@ -1,0 +1,862 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm,headheight=22pt]{geometry}
+\usepackage{microtype}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,multirow}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+
+\definecolor{navy}{RGB}{18,48,88}
+\definecolor{cobalt}{RGB}{36,102,186}
+\definecolor{gold}{RGB}{196,136,12}
+\definecolor{tealc}{RGB}{22,138,118}
+\definecolor{slate}{RGB}{68,82,102}
+\definecolor{codebg}{RGB}{246,248,252}
+\definecolor{rulecol}{RGB}{210,220,235}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=cobalt,
+  urlcolor=tealc,
+  pdftitle={Dessin Belyi Studio: Categorías de Galois, Estimación Numérica de Pares de Belyi y Visualización 3D de Teselaciones sobre Superficies de Género g},
+  pdfauthor={Documentación Formal del Proyecto Dessin Belyi Studio}
+]{hyperref}
+
+% --- Encabezados y pies de página ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{slate}\textsc{Dessin Belyi Studio}: Categorías de Galois y Teselaciones 3D}
+\fancyhead[R]{\small\color{slate}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulecol}\leaders\hrule height \headrulewidth\hfill}}
+
+% --- Entornos matemáticos ---
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{lema}[teorema]{Lema}
+\newtheorem{corolario}[teorema]{Corolario}
+
+\theoremstyle{definition}
+\newtheorem{definicion}[teorema]{Definición}
+\newtheorem{ejemplo}[teorema]{Ejemplo}
+\newtheorem{algoritmo}[teorema]{Algoritmo}
+
+\theoremstyle{remark}
+\newtheorem{observacion}[teorema]{Observación}
+
+% --- Estilo de código Python ---
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{rulecol},
+  keywordstyle=\color{navy}\bfseries,
+  commentstyle=\color{slate}\itshape,
+  stringstyle=\color{tealc},
+  showstringspaces=false,
+  breaklines=true,
+  columns=flexible,
+  keepspaces=true,
+  aboveskip=6pt,
+  belowskip=6pt,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {≥}{{$\ge$}}1 {≤}{{$\le$}}1 {σ}{{$\sigma$}}1 {β}{{$\beta$}}1 {Ω}{{$\Omega$}}1
+}
+
+% --- Macros matemáticas ---
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\DD}{\mathbb{D}}
+\newcommand{\TT}{\mathbb{T}}
+\newcommand{\SSp}{\mathbb{S}}
+\newcommand{\FinSet}{\mathbf{FinSet}}
+\newcommand{\Cov}{\mathbf{Cov}_{\mathrm{fin}}}
+\newcommand{\BelyiCat}{\mathbf{Belyi}}
+\newcommand{\DessinCat}{\mathbf{Dessins}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Mon}{\operatorname{Mon}}
+\newcommand{\PSL}{\operatorname{PSL}}
+\newcommand{\Sp}{\operatorname{Sp}}
+\newcommand{\Id}{\operatorname{Id}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\RePart}{\operatorname{Re}}
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+
+\begin{document}
+
+% ===========================================================================
+% PORTADA / CABECERA DE ARTÍCULO
+% ===========================================================================
+\begin{center}
+  {\Large\bfseries\color{navy}
+    Dessin Belyi Studio: Formalismo de Categorías de Galois,\\[2pt]
+    Estimación Numérica de Pares de Belyi y Visualización 3D\\[2pt]
+    de Teselaciones Bipartitas sobre Superficies de Género $g$
+  }\\[1.1em]
+  {\large\color{slate}
+    Artículo Técnico y Documentación Formal del Proyecto
+  }\\[0.5em]
+  {\normalsize
+    Repositorio local: \code{C:\textbackslash Users\textbackslash USER\textbackslash Documents\textbackslash dessin\_belyi\_studio}
+    \quad $\cdot$ \quad Versión 1.0 \quad $\cdot$ \quad Python 3.14 / PyQt6 / VisPy OpenGL
+  }
+\end{center}
+
+\vspace{0.5em}
+\noindent\rule{\textwidth}{0.6pt}
+
+\begin{abstract}
+\noindent
+Presentamos el fundamento teórico, los algoritmos numéricos y la documentación formal de arquitectura de \textbf{Dessin Belyi Studio}, una aplicación de escritorio interactiva diseñada para explorar el programa de Grothendieck sobre \emph{dessins d'enfants} y cubrientes finitos de $\PP^1(\C)\setminus\{0,1,\infty\}$. Partiendo del formalismo axiomático de las categorías de Galois de Grothendieck ($\mathcal{C} \simeq \FinSet_{\pi_1(\mathcal{C},F)}$) y del Teorema de Belyi, el sistema permite al usuario dibujar grafos bipartitos en un editor 2D (o ingresar directamente pares de permutaciones $(\sigma_0,\sigma_1)$ para grafos no planares de género $g \ge 1$), calcular automáticamente los invariantes de la categoría de Galois, estimar numéricamente el par de Belyi $(S,\beta)$ correspondiente y proyectar la teselación bipartita $\mathcal{T}(\mathcal{D}) = \beta^{-1}(\PP^1(\R))$ sobre una superficie suave tridimensional de género topológico $g$ (esfera, toro, doble dona, trébol de género $3$ o roseta de género $g \ge 4$).
+
+Desde el punto de vista computacional y de ingeniería de software, el proyecto impone un desacoplamiento estricto entre el motor matemático puro (\code{belyi\_engine/}, libre de dependencias gráficas) y la capa interactiva OpenGL (\code{gui/}). Introducimos cuatro contribuciones técnicas clave: (i) una proyección por media geométrica simpléctica invariante de escala para $\Omega \in \HH_g$ en género $1$ y triangulaciones discretas; (ii) un solucionador basado en el \textbf{Teorema de Uniformización} ($S \cong \DD/K$, $K \le \Gamma_{n,m,l} \le \mathrm{PSU}(1,1)$) con colocación automorfa ponderada por Petersson (método KMSV~\cite{klug2014}) que, en género $g \ge 2$, recupera las diferenciales holomorfas, la matriz de períodos analítica y la ecuación algebraica explícita de $S$ y $\beta$ con residuos de $10^{-11}$--$10^{-16}$ (obteniendo automáticamente $y^2 = x^6 - 1$, $\beta = x^6$ en $g=2$, $y^2 = x^5 - 1$ y la cuártica de Klein $X^3Y + XZ^3 + Y^3Z = 0$ en $g=3$); (iii) una tubería de mapeo topológico sin pliegues para $g \ge 2$ con apertura de Eppstein, canonicación de Brahana, clasificación \emph{pullback} y división exacta de contornos (\emph{Marching Triangles}) sobre una unión suave \emph{log-sum-exp} de $g$ toros; y (iv) un renderizador OpenGL 100\% basado en mallas triangulares (\code{GL\_TRIANGLES}) con tubos cilíndricos y esferas 3D que elimina los fallos de \code{\_GLLineVisual} en Windows.
+
+\medskip
+\noindent\textbf{Palabras clave:} categorías de Galois, cubrientes finitos, \emph{dessins d'enfants}, pares de Belyi, superficies de Riemann discretas, matriz de períodos, reducción de Brahana, visualización OpenGL 3D.\\
+\noindent\textbf{Clasificación MSC 2020:} 14H57, 14H30, 57M12, 65D18, 68U05.
+\end{abstract}
+
+\noindent\rule{\textwidth}{0.6pt}
+\vspace{0.4em}
+{\small\tableofcontents}
+\vspace{0.8em}
+
+% ===========================================================================
+% SECCIÓN 1: INTRODUCCIÓN
+% ===========================================================================
+\section{Introducción y Motivación}
+
+En su célebre manuscrito \emph{Esquisse d'un Programme} (1984)~\cite{grothendieck1984}, Alexander Grothendieck observó que un simple grafo bipartito finito embebido en una superficie compacta orientada —un \emph{dessin d'enfant}— encierra toda la información necesaria para determinar de manera única una curva algebraica proyectiva no singular definida sobre $\Qbar$, junto con un morfismo ramificado a lo sumo sobre $\{0,1,\infty\}$. Este fenómeno, que une la combinatoria elemental de permutaciones con la geometría hiperbólica, la teoría de superficies de Riemann y la aritmética del grupo de Galois absoluto $\Gal(\Qbar/\Q)$, descansa sobre dos pilares clásicos: el formalismo categórico de las \emph{categorías de Galois} introducido en SGA~1~\cite{sga1} y el Teorema de Belyi (1979)~\cite{belyi1979}.
+
+A pesar de su extraordinaria riqueza visual, pasar explícitamente de un dibujo combinatorio a su ecuación algebraica (o a sus invariantes conformes $\tau, j(E), \Omega$) y contemplar la teselación equilátera $\mathcal{T}(\mathcal{D})$ sobre una superficie tridimensional suave del género adecuado suele requerir cálculos simbólicos especializados o herramientas dispersas sin retroalimentación interactiva. \textbf{Dessin Belyi Studio} nace para cerrar esa brecha ofreciendo un laboratorio computacional completo en el que:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item el usuario construye libremente un grafo bipartito en 2D (o especifica su monodromía $(\sigma_0,\sigma_1)$ para embebimientos no planares de género $g \ge 1$);
+  \item un motor matemático puro en Python (\code{belyi\_engine/}) calcula los invariantes de la categoría de Galois $\FinSet_{\widehat{F}_2}$, construye la triangulación equilátera $\mathcal{T}(\mathcal{D})$, estima numéricamente el par de Belyi $(S,\beta)$ y genera una geometría 3D suave;
+  \item una capa gráfica completamente separada (\code{gui/}, PyQt6 + VisPy OpenGL) despliega la superficie de género $g$ («donas bonitas») con la teselación $\HH^+/\HH^-$, el grafo $\mathcal{D}$ como tubos dorados 3D y los vértices como esferas volumétricas.
+\end{enumerate}
+
+El presente documento cumple una doble función: en las Secciones~\ref{sec:galois} y~\ref{sec:dessins} expone de forma autocontenida la teoría matemática de categorías de Galois, cubrientes finitos y \emph{dessins d'enfants}; en la Sección~\ref{sec:algoritmos} deduce y analiza los algoritmos numéricos y geométricos del motor; en la Sección~\ref{sec:arquitectura} proporciona la documentación formal módulo por módulo de todo el código fuente; y en las Secciones~\ref{sec:experimentos} y~\ref{sec:despliegue} presenta resultados experimentales, capturas 3D reales del software y guías de despliegue y extensión.
+
+% ===========================================================================
+% SECCIÓN 2: CATEGORÍAS DE GALOIS Y CUBRIENTES FINITOS
+% ===========================================================================
+\section{Formalismo de Categorías de Galois y Cubrientes Finitos}
+\label{sec:galois}
+
+El marco unificador que identifica la teoría de Galois clásica de cuerpos con la teoría topológica de cubrientes finitos es la noción de \emph{categoría de Galois} de Grothendieck~\cite{sga1,szamuely2009}.
+
+\subsection{Axiomas de Grothendieck y Teorema de Representación}
+
+\begin{definicion}[Categoría de Galois]
+Una \emph{categoría de Galois} es un par $(\mathcal{C}, F)$, donde $\mathcal{C}$ es una categoría esencialmente pequeña y $F \colon \mathcal{C} \to \FinSet$ es un functor covariante (llamado \emph{functor fibra}) hacia la categoría de conjuntos finitos, sujeto a los seis axiomas siguientes:
+\begin{enumerate}[label=\textbf{(G\arabic*)},leftmargin=3.2em,itemsep=2pt]
+  \item $\mathcal{C}$ posee objeto terminal $e$ y productos fibrados $X \times_Z Y$ para todo par de morfismos $X \to Z \leftarrow Y$.
+  \item $\mathcal{C}$ posee objeto inicial $\emptyset$, coproductos finitos $X \sqcup Y$ y cocientes $X/G$ por la acción de cualquier grupo finito $G \subseteq \Aut_{\mathcal{C}}(X)$.
+  \item Todo morfismo $u \colon X \to Y$ factoriza como $u = u'' \circ u'$, donde $u'$ es un epimorfismo estricto y $u''$ es un monomorfismo que identifica la imagen con un sumando directo de $Y$.
+  \item $F$ preserva el objeto terminal y los productos fibrados (es exacto a la izquierda).
+  \item $F$ preserva el objeto inicial, los coproductos finitos, los epimorfismos estrictos y los cocientes finitos.
+  \item $F$ es \emph{conservativo}: si $F(u)$ es biyectivo en $\FinSet$, entonces $u$ es un isomorfismo en $\mathcal{C}$.
+\end{enumerate}
+\end{definicion}
+
+Dado un par $(\mathcal{C}, F)$, su \emph{grupo fundamental} se define como el grupo de automorfismos naturales del functor fibra:
+\[
+  \pi_1(\mathcal{C}, F) \coloneqq \Aut(F).
+\]
+Un objeto $X \in \mathcal{C}$ se llama \emph{conexo} si no es inicial ni puede descomponerse como $X \cong X_1 \sqcup X_2$ con $X_1, X_2 \neq \emptyset$. Un objeto conexo $P$ se denomina \emph{objeto de Galois} si $|\Aut_{\mathcal{C}}(P)| = |F(P)|$ (equivalentemente, $\Aut_{\mathcal{C}}(P)$ actúa transitiva y libremente sobre la fibra $F(P)$).
+
+Dotando a $\Aut(F)$ de la topología de Krull (cuya base de entornos abiertos de la identidad son los estabilizadores de puntos en las fibras $F(X)$), resulta un grupo profinito $\pi_1(\mathcal{C}, F) \cong \varprojlim_i \Aut_{\mathcal{C}}(P_i)^{\mathrm{op}}$ sobre un sistema cofinal de objetos de Galois.
+
+\begin{teorema}[Teorema Fundamental de Categorías de Galois, Grothendieck~\cite{sga1}]
+\label{thm:galois_cat}
+Sea $(\mathcal{C}, F)$ una categoría de Galois con grupo fundamental $\Pi = \pi_1(\mathcal{C}, F)$. Entonces el functor fibra $F$ se levanta a una equivalencia de categorías
+\[
+  \widetilde{F} \colon \mathcal{C} \xrightarrow{\;\sim\;} \FinSet_{\Pi},
+\]
+donde $\FinSet_{\Pi}$ es la categoría de conjuntos finitos dotados de una acción continua (a izquierda) de $\Pi$ y aplicaciones $\Pi$-equivariantes. Bajo esta equivalencia:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item Los objetos conexos de $\mathcal{C}$ corresponden a $\Pi$-conjuntos finitos transitivos (es decir, cocientes $\Pi/H$ con $H \le_o \Pi$ subgrupo abierto).
+  \item Los objetos de Galois corresponden a cocientes $\Pi/N$ con $N \trianglelefteq_o \Pi$ subgrupo abierto normal, en cuyo caso $\Aut_{\mathcal{C}}(P) \cong (\Pi/N)^{\mathrm{op}}$.
+  \item En general, para un objeto conexo $X \leftrightarrow \Pi/H$, su grupo de automorfismos es $\Aut_{\mathcal{C}}(X) \cong (N_{\Pi}(H)/H)^{\mathrm{op}}$, que se identifica con el centralizador en $\Sigma_{|F(X)|}$ de la imagen de monodromía.
+\end{itemize}
+\end{teorema}
+
+\subsection{Aplicación a Cubrientes Topológicos Finitos y Monodromía}
+
+Sea $X$ un espacio topológico conexo, localmente conexo por caminos y semilocalmente simplemente conexo, con punto base $x_0 \in X$. Sea $\Cov(X)$ la categoría cuyos objetos son los cubrientes finitos $p \colon Y \to X$ (con $Y$ no necesariamente conexo) y cuyos morfismos son aplicaciones continuas $f \colon Y_1 \to Y_2$ tales que $p_2 \circ f = p_1$.
+
+\begin{proposicion}[Categoría de Galois topológica]
+El par $(\Cov(X), \mathrm{Fib}_{x_0})$, con el functor fibra $\mathrm{Fib}_{x_0}(p \colon Y \to X) \coloneqq p^{-1}(x_0)$, satisface los axiomas \textbf{(G1)}--\textbf{(G6)}. Además, la acción de levantamiento de lazos (monodromía) induce un isomorfismo canónico de grupos profinitos
+\[
+  \pi_1(\Cov(X), \mathrm{Fib}_{x_0}) \;\cong\; \widehat{\pi_1^{\mathrm{top}}(X, x_0)},
+\]
+donde $\widehat{G} = \varprojlim_{[G:N]<\infty} G/N$ es la completación profinita del grupo fundamental topológico.
+\end{proposicion}
+
+En particular, si $Y \to X$ es un cubriente finito conexo de grado $N = |p^{-1}(x_0)|$, la acción de monodromía define un homomorfismo transitivo $\rho \colon \pi_1^{\mathrm{top}}(X, x_0) \to \Sigma_N$. Su imagen $\Mon(Y/X) \coloneqq \operatorname{Im}(\rho) \le \Sigma_N$ es el \emph{grupo de monodromía}, y el grupo de transformaciones de cubierta (automorfismos) viene dado exactamente por el centralizador:
+\begin{equation}
+  \Aut(Y/X) \;\cong\; Z_{\Sigma_N}\bigl(\Mon(Y/X)\bigr)
+  \;=\; \bigl\{\tau \in \Sigma_N : \tau \circ \sigma = \sigma \circ \tau \;\;\forall \sigma \in \Mon(Y/X)\bigr\}.
+  \label{eq:aut_centralizer}
+\end{equation}
+El cubriente es \emph{de Galois} (o \emph{regular}) si y solo si $|\Aut(Y/X)| = |\Mon(Y/X)| = N$.
+
+\subsection{El Caso \texorpdfstring{$X = \PP^1(\C)\setminus\{0,1,\infty\}$}{X = P1(C) \ \{0, 1, inf\}} y el Teorema de Existencia de Riemann}
+
+Al tomar $X_0 \coloneqq \PP^1(\C) \setminus \{0, 1, \infty\}$ con un punto base $x_0 \in (0, 1)$, su grupo fundamental topológico es el grupo libre en dos generadores
+\[
+  \pi_1^{\mathrm{top}}(X_0, x_0) \;=\; \langle \gamma_0, \gamma_1, \gamma_\infty \mid \gamma_\infty \gamma_1 \gamma_0 = 1 \rangle \;\cong\; F_2 = \langle \gamma_0, \gamma_1 \rangle,
+\]
+donde $\gamma_0$ y $\gamma_1$ son lazos simples en sentido antihorario alrededor de $0$ y $1$ respectivamente, y $\gamma_\infty = (\gamma_1 \gamma_0)^{-1}$ rodea a $\infty$. Por el Teorema~\ref{thm:galois_cat}, todo cubriente finito conexo $p \colon Y^\circ \to X_0$ de grado $N$ queda codificado, salvo isomorfismo, por un par de permutaciones $(\sigma_0, \sigma_1) \in \Sigma_N^2$ que genera un subgrupo transitivo $\Mon = \langle \sigma_0, \sigma_1 \rangle \le \Sigma_N$, con $\sigma_\infty \coloneqq \sigma_1 \circ \sigma_0$ (siguiendo la convención de composición de derecha a izquierda: $(\sigma_1 \circ \sigma_0)(e) = \sigma_1(\sigma_0(e))$).
+
+El \emph{Teorema de Existencia de Riemann} (y el principio de extensión de Riemann sobre los puntos perforados $\{0,1,\infty\}$) garantiza que la estructura compleja de $X_0$ se levanta de modo único a $Y^\circ$ y se compactifica de modo único en una superficie de Riemann compacta conexa $S$ junto con una aplicación holomorfa no constante $\beta \colon S \to \PP^1(\C)$ ramificada a lo sumo sobre $\{0,1,\infty\}$.
+
+% ===========================================================================
+% SECCIÓN 3: DESSINS D'ENFANTS Y TEOREMA DE BELYI
+% ===========================================================================
+\section{\emph{Dessins d'Enfants}, Pares de Belyi y Teselaciones Bipartitas}
+\label{sec:dessins}
+
+\subsection{Equivalencia de Cuatro Categorías y Teorema de Belyi}
+
+\begin{definicion}[Par de Belyi y \emph{Dessin d'Enfant}]
+Un \emph{par de Belyi} es un par $(S, \beta)$ formado por una superficie de Riemann compacta y conexa $S$ y una función meromorfa no constante $\beta \colon S \to \PP^1(\C)$ cuyos valores críticos pertenecen a $\{0, 1, \infty\}$.
+
+Un \emph{dessin d'enfant} es un grafo bipartito finito conexo $\mathcal{D}$ (con vértices blancos $\circ$ y negros $\bullet$, admitiendo aristas múltiples) embebido en una superficie compacta conexa y orientada $S$ de manera que $S \setminus \mathcal{D}$ sea una unión disjunta de discos topológicos abiertos (las \emph{caras} de $\mathcal{D}$). La orientación de $S$ induce en cada vértice un orden cíclico antihorario de sus aristas incidentes (una estructura de \emph{grafo de cinta} o \emph{ribbon graph}).
+\end{definicion}
+
+Dado un par de Belyi $(S, \beta)$ de grado $N$, la preimagen del intervalo cerrado $[0,1] \subset \PP^1(\C)$ define un \emph{dessin d'enfant} $\mathcal{D} = \beta^{-1}([0,1]) \subset S$, cuyos $c_0$ vértices blancos son $\beta^{-1}(0)$, cuyos $c_1$ vértices negros son $\beta^{-1}(1)$, cuyas $N$ aristas son los levantamientos de $(0,1)$, y cuyas $c_\infty$ caras contienen cada una un único polo en $\beta^{-1}(\infty)$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=2.2cm and 3.4cm,
+  box/.style={
+    draw=navy, thick, rounded corners=4pt, fill=codebg,
+    minimum width=4.8cm, minimum height=1.35cm, align=center, font=\small
+  },
+  arr/.style={<->, >=Stealth, thick, cobalt},
+  lbl/.style={font=\scriptsize\color{slate}, align=center}
+]
+  \node[box] (cov) {\textbf{Cubrientes Finitos}\\[2pt] $\Cov\bigl(\PP^1(\C)\setminus\{0,1,\infty\}\bigr)$};
+  \node[box, right=of cov] (fin) {\textbf{Categoría de Galois}\\[2pt] $\FinSet_{\widehat{F}_2}$ \, (pares $(\sigma_0,\sigma_1)$)};
+  \node[box, below=1.8cm of cov] (belyi) {\textbf{Pares de Belyi}\\[2pt] $(S, \beta \colon S \to \PP^1(\C))$ sobre $\Qbar$};
+  \node[box, below=1.8cm of fin] (dessin) {\textbf{\emph{Dessins d'Enfants}}\\[2pt] Grafos bipartitos de cinta $\mathcal{D} \hookrightarrow S$};
+
+  \draw[arr] (cov) -- node[above,lbl]{Functor fibra $\mathrm{Fib}_{x_0}$\\(monodromía)} (fin);
+  \draw[arr] (cov) -- node[left,lbl]{Extensión de\\Riemann} (belyi);
+  \draw[arr] (belyi) -- node[below,lbl]{$\mathcal{D} = \beta^{-1}([0,1])$\\y teselación $\mathcal{T}(\mathcal{D})$} (dessin);
+  \draw[arr] (fin) -- node[right,lbl]{Órdenes cíclicos\\antihorarios en $\circ,\bullet$} (dessin);
+
+  % Acción de Gal(Qbar/Q)
+  \node[draw=gold, thick, dashed, rounded corners=4pt, fill=gold!8, below=0.95cm of $(belyi)!0.5!(dessin)$, font=\footnotesize\bfseries\color{navy}, inner sep=5pt] (gal)
+    {Acción fiel de $\Gal(\Qbar/\Q)$ sobre clases de isomorfismo (Teorema de Belyi)};
+  \draw[->, >=Stealth, thick, gold] (gal.north west) to[bend left=10] (belyi.south);
+  \draw[->, >=Stealth, thick, gold] (gal.north east) to[bend right=10] (dessin.south);
+\end{tikzpicture}
+\caption{Equivalencia de cuatro categorías en la teoría de \emph{dessins d'enfants} y acción fiel del grupo de Galois absoluto $\Gal(\Qbar/\Q)$. El motor \code{belyi\_engine} recorre explícitamente el ciclo completo desde el grafo bipartito $\mathcal{D}$ hasta $(\sigma_0,\sigma_1)$, la teselación $\mathcal{T}(\mathcal{D})$ y el par de Belyi $(S,\beta)$.}
+\label{fig:equivalencia}
+\end{figure}
+
+El puente aritmético definitivo lo establece el celebrado teorema de Belyi~\cite{belyi1979,girondo2012}:
+
+\begin{teorema}[Teorema de Belyi]
+Una superficie de Riemann compacta y conexa $S$ admite una función de Belyi $\beta \colon S \to \PP^1(\C)$ si y solo si $S$ es isomorfa (como superficie de Riemann) a una curva algebraica proyectiva no singular definida sobre el cuerpo de los números algebraicos $\Qbar$.
+\end{teorema}
+
+Dado que $\Gal(\Qbar/\Q)$ actúa sobre los coeficientes de las ecuaciones polinómicas que definen a $S$ y $\beta$, induce una acción fiel sobre el conjunto de \emph{dessins d'enfants} (incluso restringida a árboles en género $0$, o a curvas elípticas de género $1$ como la órbita $C_\pm$ con $j = 2432 \pm 384\sqrt{2}$ incluida en el proyecto).
+
+\subsection{Invariantes Combinatorios, Pasaporte y Teselación Equilátera \texorpdfstring{$\mathcal{T}(\mathcal{D})$}{T(D)}}
+
+Para un \emph{dessin} conexo de grado $N$ representado por $(\sigma_0, \sigma_1) \in \Sigma_N^2$ con $\sigma_\infty = \sigma_1 \circ \sigma_0$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Pasaporte:} la terna de particiones de $N$ formada por las longitudes de los ciclos de $\sigma_0$ (valencias blancas $d_i^\circ$), $\sigma_1$ (valencias negras $d_j^\bullet$) y $\sigma_\infty$ (semigrados de caras $d_k^\times$).
+  \item \textbf{Fórmula de Riemann--Hurwitz / Euler:} si $c_0, c_1, c_\infty$ son el número de ciclos de $\sigma_0, \sigma_1, \sigma_\infty$, entonces la característica de Euler y el género topológico $g$ de $S$ vienen dados por
+  \begin{equation}
+    \chi(S) = 2 - 2g = c_0 + c_1 + c_\infty - N,
+    \qquad
+    g = 1 - \frac{c_0 + c_1 + c_\infty - N}{2}.
+    \label{eq:genus}
+  \end{equation}
+  \item \textbf{Grupo triangular y geometría:} sean $n = \operatorname{mcm}(d_i^\circ)$, $m = \operatorname{mcm}(d_j^\bullet)$ y $l = \operatorname{mcm}(d_k^\times)$. La superficie $S$ es un cociente $X / K$ de la geometría universal $X \in \{\PP^1(\C), \C, \DD\}$ por un subgrupo $K$ de índice finito en el grupo triangular $\Gamma_{n,m,l} = \langle x, y, z \mid x^n = y^m = z^l = xyz = 1 \rangle$, clasificado según $\frac{1}{n} + \frac{1}{m} + \frac{1}{l}$ en \emph{esférica} ($>1$), \emph{euclídea} ($=1$) o \emph{hiperbólica} ($<1$).
+  \item \textbf{Teselación bipartita equilátera $\mathcal{T}(\mathcal{D})$:} la preimagen de la recta proyectiva real $\PP^1(\R) = (-\infty,0] \cup [0,1] \cup [1,+\infty]$ descompone $S$ en exactamente $2N$ triángulos topológicos: $N$ triángulos \emph{blancos} $\beta^{-1}(\HH^+)$ y $N$ triángulos \emph{sombreados/azules} $\beta^{-1}(\HH^-)$, adyacentes a lo largo de sus tres lados (el segmento del \emph{dessin} $[0,1]$, el rayo $(-\infty,0)$ entre $\times$ y $\circ$, y el rayo $(1,+\infty)$ entre $\bullet$ y $\times$). Dotando a cada uno de los $2N$ triángulos de la métrica euclídea de un triángulo equilátero de lado unidad (con ángulos $\pi/3$), los cambios de carta son isometrías euclídeas salvo en los vértices $\{\circ, \bullet, \times\}$, donde el ángulo total $2\pi d_v / 3$ se regulariza conformemente mediante $z \mapsto z^{3/d_v}$. Por unicidad de la estructura conforme, esta métrica plana con singularidades cónicas \textbf{reproduce exactamente la estructura compleja canónica del par de Belyi $(S, \beta)$}~\cite{lando2004,girondo2012}.
+\end{itemize}
+
+% ===========================================================================
+% SECCIÓN 4: ALGORITMOS NUMÉRICOS Y GEOMETRÍA COMPUTACIONAL
+% ===========================================================================
+\section{Métodos Numéricos y Geometría Computacional del Motor}
+\label{sec:algoritmos}
+
+El paquete \code{belyi\_engine} implementa una tubería puramente matemática de cuatro etapas que convierte un \code{RibbonGraph} en el objeto \code{AnalysisResult}:
+\[
+  \code{RibbonGraph}
+  \xrightarrow{\;\text{4.1}\;} (\sigma_0,\sigma_1,\mathcal{T}_k(\mathcal{D}))
+  \xrightarrow{\;\text{4.2}\;} (\omega_j, \Omega)
+  \xrightarrow{\;\text{4.3}\;} \code{BelyiEstimate}
+  \xrightarrow{\;\text{4.4}\;} \code{Surface3DData}.
+\]
+
+\subsection{Extracción Combinatoria y \texorpdfstring{$\Delta$}{Delta}-Complejo con Gemelos Explícitos}
+
+A partir de un grafo dibujado en 2D con desplazamientos curvos \code{curve\_offset} para aristas múltiples, \code{extract\_permutations} calcula en cada vértice blanco y negro el ángulo tangente exacto de salida de la curva cuadrática de Bézier incidente y ordena las aristas en sentido antihorario, obteniendo $\sigma_0$ y $\sigma_1$ (o usa directamente los ciclos explícitos si el usuario los editó para grafos no planares).
+
+El orden del grupo de automorfismos $|\Aut(\mathcal{D})|$ se calcula de forma exacta en tiempo $O(N^2)$ mediante \code{compute\_automorphism\_order}: por \eqref{eq:aut_centralizer}, una permutación $\tau \in Z_{\Sigma_N}(\langle \sigma_0, \sigma_1 \rangle)$ queda determinada de forma única por la imagen $\tau(1) \in \{1,\dots,N\}$ al propagar la conmutatividad $\tau(\sigma_0(e)) = \sigma_0(\tau(e))$ y $\tau(\sigma_1(e)) = \sigma_1(\tau(e))$ mediante BFS sobre las $N$ aristas.
+
+A continuación, \code{build\_subdivided\_triangulation} construye los $2N$ triángulos base de $\mathcal{T}(\mathcal{D})$: para cada arista $e \in \{1,\dots,N\}$ con extremos $(w_e, b_e)$ y caras adyacentes $(f_e^+, f_e^-)$, crea el triángulo blanco $T_e^+ = (w_e, b_e, f_e^+)$ ($\HH^+$) y el sombreado $T_e^- = (b_e, w_e, f_e^-)$ ($\HH^-$), junto con el arreglo explícito de \emph{semiaristas gemelas} $\code{twin}[3t + \ell] = 3t' + \ell'$. Posteriormente aplica $k$ pasos de subdivisión $1$-a-$4$ de puntos medios (multiplicando el número de triángulos por $4^k$) preservando:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item la paridad $\HH^+/\HH^-$ de cada subtriángulo (\code{tri\_is\_shaded});
+  \item las cadenas ordenadas de vértices de $\beta^{-1}([0,1])$, $\beta^{-1}((-\infty,0))$ y $\beta^{-1}((1,+\infty))$;
+  \item el arreglo exacto \code{twin} de semiaristas opuestas.
+\end{itemize}
+
+\begin{observacion}[Robustez ante hojas de valencia $1$]
+Alrededor de un vértice o cara de grado $1$, dos triángulos distintos comparten dos aristas con el mismo par de vértices extremos $\{u, v\}$. Al indexar todas las aristas topológicas de la malla mediante pares no ordenados de semiaristas gemelas $\{h, \code{twin}[h]\}$ en lugar de pares de vértices $(u,v)$, el motor maneja sin ambigüedad grafos con hojas de valencia $1$ (como el árbol en Y, la cuchara o las órbitas $C_\pm$) y caras de grado $1$ (como un $2$-gono o un segmento aislado).
+\end{observacion}
+
+\subsection{Superficies de Riemann Discretas y Media Geométrica Simpléctica}
+
+Sobre la triangulación equilátera subdividida $\mathcal{T}_k(\mathcal{D})$ con vértices $V$, aristas orientadas $E$ y caras $F$, definimos los operadores discretos de cálculo exterior (DEC) $d_0 \colon \R^V \to \R^E$ y $d_1 \colon \R^E \to \R^F$. Dado que todos los triángulos son equiláteros congruentes, los pesos cotangentes son constantes e iguales en todas las aristas ($\cot(\pi/3) = 1/\sqrt{3}$), de modo que el producto interior de Hodge $\star_1$ es proporcional a la identidad y el Laplaciano discreto es simplemente $L = d_0^\top d_0$.
+
+Para superficies de género $g \ge 1$, \code{compute\_harmonic\_basis\_and\_periods} ejecuta cuatro pasos exactos:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Descomposición árbol-coárbol de Eppstein~\cite{eppstein2003}:} se construye un árbol generador $T$ en el grafo primal y un árbol generador $T^*$ en el grafo dual sin cruzar $T$. Quedan exactamente $|E| - (|V|-1) - (|F|-1) = 2g$ aristas sobrantes $G = \{e_1, \dots, e_{2g}\}$. Cada $e_j \in G$ induce un $1$-cociclo cerrado $c_j \in \ker d_1 \subset \R^E$ mediante el corte dual fundamental en $T^*$.
+  \item \textbf{Proyección armónica:} cada cociclo $c_j$ se proyecta a su único representante armónico $\eta_j = c_j - d_0 \phi_j \in \ker d_1 \cap \ker d_0^\top$ resolviendo el sistema lineal disperso simétrico definido positivo $L \phi_j = d_0^\top c_j$ con \code{scipy.sparse.linalg.spsolve}.
+  \item \textbf{Reducción simpléctica entera de Frobenius--Darboux:} se evalúa la matriz antisimétrica unimodular de intersección (producto cuña discreto) $W_{ij} = \int_S \eta_i \wedge \eta_j \in \Z^{2g \times 2g}$ sumando los productos cup sobre cada triángulo. Mediante eliminación por pares de pivotes con algoritmo de Euclides extendido sobre $\Z$ (\code{symplectic\_reduction\_int}), se halla $M \in \mathrm{GL}_{2g}(\Z)$ tal que
+  \[
+    M W M^\top = J_{2g} \coloneqq \begin{pmatrix} 0 & I_g \\ -I_g & 0 \end{pmatrix},
+  \]
+  produciendo una base simpléctica canónica de $1$-formas armónicas $(\alpha_1,\dots,\alpha_g,\beta_1,\dots,\beta_g)$.
+  \item \textbf{Matriz de períodos invariante de escala:} sea $G \in \R^{2g \times 2g}$ la matriz de Gram discreta de la base simpléctica, escrita en bloques de tamaño $g \times g$:
+  \[
+    G = \begin{pmatrix} A & B \\ B^\top & C \end{pmatrix},
+    \qquad A_{ij} = \langle \alpha_i, \alpha_j \rangle, \quad B_{ij} = \langle \alpha_i, \beta_j \rangle, \quad C_{ij} = \langle \beta_i, \beta_j \rangle.
+  \]
+  En el continuo, las identidades bilineales de Riemann implican $G J_{2g} G = -J_{2g}$ (es decir, $G \in \Sp_{2g}(\R)$), de donde $\Omega = X + iY$ con $X = -B C^{-1}$ y $Y = C^{-1}$. En una malla discreta, sin embargo, la energía de Dirichlet discreta introduce un factor escalar de discretización $\lambda = 1 + \varepsilon > 1$ tal que $G \approx \lambda G_{\mathrm{cont}}$, sesgando la fórmula ingenua $C^{-1}$ por un factor $\lambda^{-1}$. Observando que la relación $S_C \coloneqq A - B C^{-1} B^\top \approx \lambda^2 C^{-1}$ transforma en sentido opuesto bajo $\lambda$, definimos la \textbf{proyección por media geométrica simpléctica}:
+  \begin{equation}
+    X = -B C^{-1},
+    \qquad
+    Y = C^{-1/2}\Bigl(C^{1/2}\bigl(A - B C^{-1} B^\top\bigr)C^{1/2}\Bigr)^{1/2} C^{-1/2},
+    \qquad
+    \Omega = X + iY \in \HH_g.
+    \label{eq:symp_gmean}
+  \end{equation}
+\end{enumerate}
+
+\begin{proposicion}[Invarianza de escala y simetría de \eqref{eq:symp_gmean}]
+Si $G = \lambda G_0$ con $G_0 \in \Sp_{2g}(\R)$ simétrica definida positiva y $\lambda > 0$ arbitrario, entonces $X$ e $Y$ dados por \eqref{eq:symp_gmean} son independientes de $\lambda$, $Y$ es simétrica definida positiva y $\Omega = X + iY$ coincide exactamente con la matriz de períodos continua de $G_0$.
+\end{proposicion}
+\begin{proof}
+Al sustituir $(A, B, C) \mapsto (\lambda A_0, \lambda B_0, \lambda C_0)$, se cancela $\lambda$ en $X = -(\lambda B_0)(\lambda C_0)^{-1} = -B_0 C_0^{-1}$. Asimismo, $S_C = \lambda (A_0 - B_0 C_0^{-1} B_0^\top) = \lambda C_0^{-1}$ (puesto que $G_0 \in \Sp_{2g}(\R)$). Por tanto:
+\[
+  C^{1/2} S_C C^{1/2} = (\lambda^{1/2} C_0^{1/2})(\lambda C_0^{-1})(\lambda^{1/2} C_0^{1/2}) = \lambda^2 I_g,
+\]
+cuya raíz cuadrada positiva es $\lambda I_g$, de modo que $Y = (\lambda^{-1/2} C_0^{-1/2})(\lambda I_g)(\lambda^{-1/2} C_0^{-1/2}) = C_0^{-1}$, independientemente de $\lambda$.
+\end{proof}
+
+En la práctica, la fórmula~\eqref{eq:symp_gmean} reduce el error en $j(E)$ del toro hexagonal de $1.78$ a $0.0000$, recupera $j = 1728.0000$ en el toro cuadrado y reproduce con precisión de $10^{-15}$ las diagonales exactas de $\ImPart\Omega$ tanto para $y^2 = x^6 - 1$ ($\frac{2}{\sqrt{3}} \approx 1.1547$) como para la cuártica de Klein ($\frac{3\sqrt{7}}{8}, \frac{\sqrt{7}}{2}, \frac{3\sqrt{7}}{8}$).
+
+\subsection{Estimación Numérica del Par de Belyi por Género}
+
+\begin{itemize}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Género $g = 0$ (\code{solve\_genus0\_belyi}):} se elige la cara de mayor grado $f_\infty$ como polo en $\infty$ y se calcula una uniformización discreta inicial $z^{(0)} \colon V \setminus \{f_\infty\} \to \C$ mediante \code{conformal\_sphere\_flatten\_genus0}. Si la cara $f_\infty$ tiene grado $\ge 2$, su $1$-anillo se fija sobre el círculo unidad y se resuelve $L z = 0$ en el exterior. Si $f_\infty$ tiene grado $1$ (valencia $2$ en la malla, como en un $2$-gono), el algoritmo expande automáticamente el disco topológico usando \code{mesh.twin} hasta obtener un anillo frontera de $\ge 3$ vértices, resuelve $L z = 0$ en el exterior y resuelve $L(1/z) = 0$ en el interior con $1/z = 0$ en $f_\infty$ (carta armónica local $w = 1/z$ en el infinito).
+
+  A continuación se fijan tres puntos por invarianza de $\PSL(2,\C)$ (la cara $f_\infty$ en $\infty$, el blanco de mayor valencia en $0$ y un segundo punto en $1$) y se formula la identidad polinómica exacta de Belyi:
+  \begin{equation}
+    P(z) - R(z) = c^{-1} Q(z),\quad
+    P(z) = \prod_i (z - w_i)^{d_i^\circ},\;
+    R(z) = \prod_j (z - b_j)^{d_j^\bullet},\;
+    Q(z) = \prod_{k \neq \infty} (z - p_k)^{d_k^\times}.
+    \label{eq:belyi_poly}
+  \end{equation}
+  La constante $c^{-1}$ es el coeficiente líder de $P(z) - R(z)$ en grado $d_Q = N - d_\infty^\times$, eliminando una incógnita y dejando exactamente un sistema polinómico cuadrado para las raíces libres $(w_i, b_j, p_k)$, que se refina con Levenberg--Marquardt (\code{scipy.optimize.least\_squares}) hasta residuos típicos de $10^{-16}$--$10^{-49}$. Finalmente, \code{\_harmonic\_snap\_genus0} ajusta los vértices interiores de la malla mediante un problema de Dirichlet discreto para alinear la esfera 3D con los puntos críticos exactos.
+
+  \item \textbf{Género $g = 1$ (\code{solve\_genus1\_belyi}):} a partir de $\Omega = (\tau)$ obtenido por~\eqref{eq:symp_gmean}, se reduce $\tau$ al dominio fundamental clásico $\mathcal{F} = \{|\RePart\tau| \le \tfrac{1}{2}, |\tau| \ge 1\}$ mediante el algoritmo de Gauss--Lagrange en $\PSL(2,\Z)$ (\code{reduce\_tau\_sl2z}). Con $q = e^{2\pi i \tau}$ ($|q| \le e^{-\pi\sqrt{3}} \approx 0.0043$), las series de Eisenstein
+  \[
+    E_4(\tau) = 1 + 240 \sum_{n=1}^{24} \sigma_3(n) q^n,
+    \qquad
+    E_6(\tau) = 1 - 504 \sum_{n=1}^{24} \sigma_5(n) q^n
+  \]
+  convergen a precisión doble máquina en pocos términos, proporcionando los invariantes de Weierstrass $g_2 = \frac{4\pi^4}{3} E_4(\tau)$, $g_3 = \frac{8\pi^6}{27} E_6(\tau)$ y el invariante modular $j(\tau) = 1728\, E_4(\tau)^3 / (E_4(\tau)^3 - E_6(\tau)^2)$. Simultáneamente, \code{integrate\_torus\_coordinates} integra la base armónica $(\alpha_1, \beta_1)$ a lo largo de un árbol generador de la malla para obtener las coordenadas planas $(u, v) \in (\R/\Z)^2$ de cada vértice y cadena de aristas.
+
+  \item \textbf{Género $g \ge 2$ (\code{solve\_higher\_genus\_belyi} $\to$ \code{uniformize\_hyperbolic\_belyi}):} en lugar de depender de una malla discreta de baja resolución, el motor invoca el solucionador hiperbólico exacto basado en el Teorema de Uniformización detallado en la Subsección~\ref{subsec:kmsv} (conservando la proyección discreta de Hodge como respaldo automático).
+\end{itemize}
+
+\subsection{Teorema de Uniformización y Colocación Automorfa KMSV para Género \texorpdfstring{$g \ge 2$}{g >= 2}}
+\label{subsec:kmsv}
+
+Para todo \emph{dessin} de género $g \ge 2$, el tipo triangular $(n, m, l)$ es estrictamente hiperbólico ($\frac{1}{n} + \frac{1}{m} + \frac{1}{l} < 1$). Por el \emph{Teorema de Uniformización}, la superficie de Riemann de Belyi se realiza como cociente hiperbólico
+\[
+  S \;\cong\; \DD / K, \qquad K = \operatorname{Stab}_{\Gamma_{n,m,l}}(1) \le \Gamma_{n,m,l} \le \mathrm{PSU}(1,1),
+\]
+con $[\Gamma_{n,m,l} : K] = N$. El módulo \code{belyi\_engine/uniformization.py} implementa el algoritmo numérico de Klug--Musty--Schiavone--Voight (KMSV)~\cite{klug2014} en cinco pasos completamente vectorizados:
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=2.5pt]
+  \item \textbf{Triángulo hiperbólico exacto $\Delta(n,m,l) \subset \DD$:} fijando ángulos $\alpha = \pi/n$, $\beta = \pi/m$, $\gamma = \pi/l$, la segunda ley hiperbólica de los cosenos determina exactamente las longitudes de los lados $c = d_{\HH}(v_0, v_1)$ y $b = d_{\HH}(v_0, v_\infty)$:
+  \[
+    \cosh c = \frac{\cos\gamma + \cos\alpha\cos\beta}{\sin\alpha\sin\beta},
+    \qquad
+    \cosh b = \frac{\cos\beta + \cos\alpha\cos\gamma}{\sin\alpha\sin\gamma},
+  \]
+  colocando $v_0 = 0$, $v_1 = \tanh(c/2)$ y $v_\infty = \tanh(b/2)\,e^{i\alpha}$, junto con las rotaciones elípticas exactas $\delta_0, \delta_1, \delta_\infty = (\delta_1\delta_0)^{-1} \in \mathrm{PSU}(1,1)$.
+
+  \item \textbf{Dominio fundamental minimax $\mathcal{F}_K \subset \DD$ y generadores fuchsianos:} mediante un árbol recubridor voraz sobre el grafo de coclases de $K\backslash \Gamma_{n,m,l}$ y un recentrado iterativo hacia el circuncentro hiperbólico minimax (\code{\_recenter\_domain}), se construye $\mathcal{F}_K = \bigcup_{e=1}^N \gamma_e(Q_1)$ con $Q_1 = T^+ \cup \overline{T^+}$ minimizando $R_{\max} = \max_{w \in \partial\mathcal{F}_K} |w| < 1$. Cada par de lados frontera no unidos por el árbol genera un emparejamiento fuchsiano exacto $h_s = \gamma_e \delta \gamma_{e'}^{-1} \in K \subset \mathrm{PSU}(1,1)$ ($s = 1, \dots, N+1$).
+
+  \item \textbf{Colocación automorfa ponderada por Petersson con radio de Hardy adaptativo:} toda $1$-forma holomorfa $\omega = f(w)\,dw \in H^0(S, \Omega^1_S)$ satisface $f(h_s(w)) h_s'(w) = f(w)$ en $\DD$ y se expande como serie de potencias escalada $f(w) = \sum_{k=0}^{M-1} c_k (w / R_{\mathrm{scale}})^k$, con orden adaptativo $M \in [64, 180]$. Para evitar modos espurios de alto grado en géneros $g \ge 3$ (donde algunos vértices de $\mathcal{F}_K$ se acercan a $|w| = 1$ mientras los arcos interiores tienen radios menores), el motor muestrea primero los nodos geodésicos de Chebyshev $w_j$ sobre todos los arcos emparejados, mide su radio máximo $r_{\max,s}$ y su percentil $80$ ($r_{80}$), y fija el radio de Hardy $R_{\mathrm{scale}} = \max\!\bigl(r_{\max,s}\cdot (5\times 10^6)^{-1/M},\, \min(1.02\,r_{80},\, 0.90\,r_{\max,s})\bigr)$ con verificación automática de brecha espectral:
+  \begin{equation}
+    (1 - |w_j|^2)\,\sum_{k=0}^{M-1} c_k \left[\left(\frac{h_s(w_j)}{R_{\mathrm{scale}}}\right)^k h_s'(w_j) - \left(\frac{w_j}{R_{\mathrm{scale}}}\right)^k\right] = 0,
+    \label{eq:kmsv_colloc}
+  \end{equation}
+  aislando con precisión el núcleo $g$-dimensional (brechas espectrales hasta $10^9$ y residuos $10^{-6}$--$10^{-15}$).
+
+  \item \textbf{Cocientes de Galois (Guillot, Prop.~3.15) y diagonalización isotípica de $H^0(S,\Omega^1_S)$:} siguiendo a Guillot~\cite{guillot2014}, \code{\_compute\_automorphisms\_and\_quotients} enumera $\Aut(\mathcal{D}) = Z_{\Sigma_N}(\Mon(\mathcal{D}))$, identifica todos los subgrupos cíclicos $C_d \le \Aut(\mathcal{D})$ cuyos cocientes intermedios $S \to S/C_d \to \PP^1$ tienen género $0$ o $1$, y selecciona un subgrupo abeliano maximal $A_{\max} \le \Aut(\mathcal{D})$. Cada $\varphi \in A_{\max}$ se levanta a su isometría hiperbólica exacta $T_e = \gamma_{\varphi(e)}\gamma_e^{-1} \in \mathrm{PSU}(1,1)$ y su representación matricial $M_\varphi \in \mathrm{GL}_g(\C)$ sobre $H^0(S,\Omega^1_S)$; diagonalizando simultáneamente $A_{\max}$, la base canónica queda alineada automáticamente con los caracteres de simetría de $S$.
+
+  \item \textbf{Matriz de períodos analítica $\Omega \in \HH_g$:} integrando término a término $F_r(w) = \int_0^w f_r(\zeta)\,d\zeta = \sum_k \frac{c_{r,k} R_{\mathrm{scale}}}{k+1}(w/R_{\mathrm{scale}})^{k+1}$, el período exacto a lo largo de cada generador $h_s$ es $P_{r,s} = F_r(h_s(m_s)) - F_r(m_s)$ (con $m_s$ punto medio geodésico). De la matriz antisimétrica entera de intersección $W_{\partial} \in \Z^{(N+1)\times(N+1)}$ de la frontera cíclica de $\mathcal{F}_K$, \code{\_general\_symplectic\_basis\_int} extrae $M_A, M_B \in \Z^{g \times (N+1)}$ con $[M_A; M_B] W_{\partial} [M_A; M_B]^\top = J_{2g}$, dando $\Omega = (P M_A^\top)^{-1}(P M_B^\top) \in \HH_g$ con error $\|\Omega - \Omega^\top\|_\infty \sim 10^{-11}$--$10^{-15}$.
+
+  \item \textbf{Reconstrucción algebraica universal de $(S, \beta)$ para todo género $g \ge 2$:}
+  \begin{itemize}[leftmargin=1.6em,itemsep=1.5pt]
+    \item \emph{Curvas hiperelípticas en cualquier género $g \ge 2$:} cuando $g = 2$ o bien la imagen canónica en $\PP^{g-1}(\C)$ anula $\binom{g-1}{2}$ cuádricas independientes (curva racional normal de grado $g-1$), \code{\_extract\_hyperelliptic\_xy} proyecta linealmente desde $g - 2$ puntos bien separados de la curva hacia $\PP^1(\C)$ para obtener la coordenada exacta de grado~$2$, $x(w) = L_1(F(w))/L_0(F(w))$, y extrae la diferencial base $\omega_0 \propto dx/y$ mediante proyección ortogonal QR--Vandermonde ($x^k \omega_0 \in H^0(S,\Omega^1_S)$ para $k=1,\dots,g-1$). Con $y(w) = x'(w)/\omega_0(w)$, el ajuste centrado y escalado sobre $y^2 = P_{2g+2}(x)$ más normalización de Möbius recupera automáticamente $y^2 = x^6 - 1$ ($\beta = x^6$, $g=2$), $y^2 = x^8 - 1$ ($\beta = x^8$, $g=3$) y $y^2 = x^{10} - 1$ ($\beta = x^{10}$, $g=4$).
+    \item \emph{Cuárticas planas no hiperelípticas ($g = 3$):} en la base isotípica de $A_{\max}$, el núcleo $1$-dimensional de los $15$ monomios de grado $4$ en $\PP^2(\C)$ junto con escalado diagonal y ordenación cíclica de variables recupera formas canónicas trinomiales exactas y su función racional homogénea de Belyi $\beta([X:Y:Z]) = -M_a/M_b$: tanto la cuártica de Klein $X^3Y + XZ^3 + Y^3Z = 0$ con $\beta([X:Y:Z]) = -X^2Y/Z^3$ (SVD $6.98\times 10^{-12}$) como la cuártica de Fermat $K_{4,4}$, $X^4 + Y^4 + Z^4 = 0$ con $\beta([X:Y:Z]) = -Z^4/Y^4$ (SVD $5.43\times 10^{-6}$).
+    \item \emph{Género $g \ge 4$ no hiperelíptico:} la SVD sobre los $\binom{g+1}{2}$ monomios cuadráticos en $\PP^{g-1}(\C)$ cuenta exactamente las $\binom{g-2}{2}$ cuádricas independientes que cortan la curva canónica.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Superficies Suaves 3D de Género \texorpdfstring{$g$}{g} y Arquitectura \emph{Pullback}}
+
+El módulo \code{surface\_builder.py} transforma el resultado numérico en una malla tridimensional con normales analíticas exactas (\code{Surface3DData}):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Género $g = 0$:} proyección estereográfica inversa de $z \in \C \cup \{\infty\}$ sobre la esfera $\SSp^2(R)$ ($R = 1.48$), suavizado esférico tangencial que preserva el $100\%$ de orientación exterior, y subdivisión geométrica $1$-a-$4$ reproyectada a $\SSp^2$.
+  \item \textbf{Género $g = 1$:} cada triángulo $(u,v)$ se desenvuelve a una hoja periódica coherente de $\R^2$, se subdivide geométricamente hasta superar $5\,000$ triángulos y se evalúa directamente sobre el toro analítico $(R=1.38, r=0.58)$ con normal exacta $\mathbf{n}(u,v) = (\cos 2\pi v \cos 2\pi u,\allowbreak\, \cos 2\pi v \sin 2\pi u,\allowbreak\, \sin 2\pi v)$.
+  \item \textbf{Género $g \ge 2$:} construimos la superficie implícita $C^\infty$ \code{SmoothGenusGSurface(g)} como la unión suave \emph{log-sum-exp} de $g$ toros simétricos centrados en $\mathbf{c}_k = a(\cos\alpha_k, \sin\alpha_k, 0)$ ($\alpha_k = 2\pi k/g$, $k=0,\dots,g-1$):
+  \begin{equation}
+    F_g(\mathbf{p}) \;=\; d_{\min}(\mathbf{p}) - \frac{1}{\kappa}\ln \sum_{k=1}^g \exp\!\bigl(-\kappa\,(d_k(\mathbf{p}) - d_{\min}(\mathbf{p}))\bigr) = 0,
+    \qquad \kappa = 6.2,
+    \label{eq:lse_surface}
+  \end{equation}
+  donde $d_k(\mathbf{p}) = \sqrt{(\rho_k - R)^2 + z^2} - r$ es la función de distancia con signo al $k$-ésimo toro. Esta fórmula produce una doble dona en forma de $8$ para $g=2$, un trébol simétrico de tres asas para $g=3$ y una roseta suave para $g \ge 4$, con gradiente analítico exacto $\nabla F_g = \sum_k w_k \nabla d_k$ y proyección rápida de Newton (\code{surf.project}).
+\end{itemize}
+
+Para envolver $\mathcal{T}(\mathcal{D})$ sin costuras ni pliegues sobre $M_g = \{F_g = 0\}$ ($g \ge 2$), el motor selecciona automáticamente entre dos estrategias de máxima fidelidad geométrica:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Cadena hiperelíptica conforme para todo género $g \ge 2$ (\code{LinearChainGenusGSurface(g)} + \code{\_build\_conformal\_hyperelliptic\_genus\_g}):} cuando la uniformización KMSV recupera $2g+2$ raíces de Weierstrass concíclicas (sobre cualquier círculo o recta de $\widehat{\C}$, llevadas a $|u| = 1$ por Möbius--Cayley) junto con $\beta(x) = c_b P(x)/Q(x)$, se construye la cadena lineal $C^\infty$ de $g$ donas sobre el eje $X$ con exactamente $2g+2$ puntos de ramificación colineales $X_1 < \dots < X_{2g+2}$ y simetría hiperelíptica exacta $(X,Y,Z) \mapsto (X,-Y,-Z)$. Resolviendo el Laplaciano cotangente 3D del cuadrante $(Y \ge 0, Z \ge 0)$ sobre $|u| \le 1$, extendiendo por reflexión de Schwarz $u \mapsto 1/\bar{u}$ a los cuatro cuadrantes y bisecando $\operatorname{Im}\beta = 0$ en $12$ pasos, se obtiene una teselación $100\%$ conforme, simétrica y libre de cortes en $g = 2, 3, 4, \dots$ (Figuras~\ref{fig:galeria_g23}(a), (d) y~(e)).
+  \item \textbf{Canonicación combinatoria con acortamiento geodésico en anillo para curvas generales no hiperelípticas ($g \ge 3$, \code{\_combinatorial\_canonical\_4g\_tutte}):} para eliminar la acumulación exponencial de distorsión propia de $15$--$20$ deformaciones geométricas MVC secuenciales, el motor ejecuta toda la reducción de clases de vértices ($2m \to 4g$) y la canonicación de Brahana \emph{directamente sobre la triangulación combinatoria} (con subdivisión dinámica de cuerdas bloqueantes que propaga las etiquetas de aristas y sus longitudes intrínsecas). A continuación aplica $3$ barridos de \textbf{acortamiento geodésico en anillo} —pegando temporalmente cada par $a_k \sim a_k^{-1}$ (o $b_k \sim b_k^{-1}$) en un anillo topológico y sustituyendo el corte por el camino interior más corto que preserva la palabra canónica $a_1 b_1 a_1^{-1} b_1^{-1}\cdots a_g b_g a_g^{-1} b_g^{-1}$— seguido de \textbf{un único} embebido armónico de Tutte directamente en $P_{4g}^{\mathrm{can}}$ ($0$ triángulos invertidos), \emph{Marching Triangles} vectorizado y el difeomorfismo de toro perforado cizallado $\Phi_g \colon P_{4g}^{\mathrm{can}} \to M_g$ (brecha $<10^{-9}$ en las $g$ muescas, brecha $0.0$ en bordes exteriores; Figura~\ref{fig:pipeline_g2}). Para grafos no simpliciales con hojas de valencia $1$ a baja subdivisión, conserva el respaldo exacto basado en \code{mesh.twin} y coordenadas de valor medio $C^\infty$ de Floater~\cite{floater2003}.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=1.45cm,
+  stepbox/.style={
+    draw=navy, thick, rounded corners=4pt, fill=codebg,
+    minimum width=3.35cm, minimum height=1.6cm, align=center, font=\footnotesize
+  },
+  arr/.style={->, >=Stealth, thick, cobalt}
+]
+  \node[stepbox] (s1) {\textbf{1. $2$-core + Tutte}\\$P_{2m}^{(0)}$ ($0$ tri.\ planos)\\arcos $+E_r \leftrightarrow -E_r$};
+  \node[stepbox, right=of s1] (s2) {\textbf{2. $2m \to 4g$ + Brahana}\\MVC $C^\infty$ + \code{zip}\\Newton exacto ($10^{-12}$)};
+  \node[stepbox, right=of s2] (s3) {\textbf{3. Pullback en $P_{4g}^{\mathrm{can}}$}\\Malla + \code{cKDTree} exacto\\y \emph{Marching Triangles}};
+  \node[stepbox, right=of s3] (s4) {\textbf{4. Mapa $\Phi_g \to M_g$}\\Toro perforado cizallado\\muescas $<10^{-9}$, $F_g=0$};
+
+  \draw[arr] (s1) -- node[above,font=\scriptsize\color{slate}]{$M$} (s2);
+  \draw[arr] (s2) -- node[above,font=\scriptsize\color{slate}]{curvas $1$D} (s3);
+  \draw[arr] (s3) -- node[above,font=\scriptsize\color{slate}]{$\Phi_g$} (s4);
+  \draw[->, >=Stealth, thick, dashed, tealc] (s3.south) to[bend left=16] node[below,font=\scriptsize\color{tealc}]{Evaluación inversa $C^\infty$ ($M^{-1}$) con $0\%$ desajuste en costuras y $0$ puntos perdidos} (s1.south);
+\end{tikzpicture}%
+}
+\caption{Tubería geométrica de cuatro fases para superficies hiperbólicas de género $g \ge 2$ implementada en \code{belyi\_engine/surface\_builder.py}.}
+\label{fig:pipeline_g2}
+\end{figure}
+
+% ===========================================================================
+% SECCIÓN 5: ARQUITECTURA DEL SOFTWARE Y DOCUMENTACIÓN FORMAL
+% ===========================================================================
+\section{Arquitectura del Software y Documentación Formal de Módulos}
+\label{sec:arquitectura}
+
+\subsection{Principio de Desacoplamiento y Diagrama de Componentes}
+
+El proyecto consta de $15$ archivos fuente en Python ($\approx 7\,924$ líneas en total) organizados en dos paquetes independientes más un punto de entrada y una suite de pruebas automatizadas:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \code{belyi\_engine/} ($6\,323$ líneas): paquete matemático puro. Una auditoría estática por AST confirma que sus únicas dependencias externas son \code{numpy} y \code{scipy}; no importa jamás \code{PyQt6}, \code{vispy} ni \code{gui}.
+  \item \code{gui/} ($1\,453$ líneas): interfaz gráfica de escritorio en PyQt6 + VisPy OpenGL. Consume únicamente el punto de entrada \code{analyze\_dessin} y las clases de datos puras de \code{models.py}, ejecutando el cálculo en un hilo secundario \code{BelyiWorker(QThread)} para no congelar la interacción 3D.
+  \item \code{main.py} ($23$ líneas) y \code{tests/test\_engine.py} ($125$ líneas).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  mod/.style={draw=navy, thick, rounded corners=3pt, fill=white, minimum width=3.6cm, minimum height=0.88cm, align=center, font=\scriptsize},
+  gmod/.style={draw=tealc, thick, rounded corners=3pt, fill=white, minimum width=3.6cm, minimum height=0.88cm, align=center, font=\scriptsize},
+  dmod/.style={draw=gold, thick, rounded corners=3pt, fill=gold!10, minimum width=3.8cm, minimum height=1.05cm, align=center, font=\scriptsize\bfseries},
+  arr/.style={->, >=Stealth, thick, slate}
+]
+  % Capa GUI
+  \node[gmod] (ed) {\code{gui/graph\_editor.py}\\Editor 2D + Diálogo $(\sigma_0,\sigma_1)$};
+  \node[gmod, below=0.55cm of ed] (mw) {\code{gui/main\_window.py}\\Ventana + \code{BelyiWorker}};
+  \node[gmod, below=0.55cm of mw] (vp) {\code{gui/viewport\_3d.py}\\VisPy OpenGL (\code{GL\_TRIANGLES})};
+  \node[gmod, below=0.55cm of vp] (ip) {\code{gui/info\_panel.py}\\Inspector Matemático};
+
+  % Contrato de datos (centrado con amplio espacio horizontal)
+  \node[dmod, right=2.45cm of $(mw.east)!0.5!(vp.east)$] (models) {\code{belyi\_engine/models.py}\\Contrato puro de datos\\(\code{RibbonGraph}, \code{AnalysisResult})};
+
+  % Capa Motor (alineada a la derecha del contrato)
+  \node[mod] at ($(ed.center) + (12.6cm, 0)$) (comb) {\code{combinatorics.py}\\$(\sigma_0,\sigma_1)$ y $\mathcal{T}_k(\mathcal{D})$};
+  \node[mod, below=0.55cm of comb] (conf) {\code{conformal.py}\\DEC, Eppstein, $\Omega$};
+  \node[mod, below=0.55cm of conf] (solv) {\code{belyi\_solver.py} +\\\code{uniformization.py}\\LM ($g=0$), $j(\tau)$, KMSV $\DD/K$};
+  \node[mod, below=0.55cm of solv] (surf) {\code{surface\_builder.py}\\$\SSp^2, \TT^2, F_g=0$ + Pullback};
+
+  % Cajas de paquetes
+  \begin{scope}[on background layer]
+    \node[draw=tealc!70, dashed, rounded corners=5pt, fill=tealc!5, fit=(ed)(mw)(vp)(ip), inner sep=9pt, label={[font=\footnotesize\bfseries\color{tealc}]above:Capa Gráfica (\code{gui/}: PyQt6 + VisPy)}] {};
+    \node[draw=navy!70, dashed, rounded corners=5pt, fill=navy!5, fit=(comb)(conf)(solv)(surf), inner sep=9pt, label={[font=\footnotesize\bfseries\color{navy}]above:Motor Matemático Puro (\code{belyi\_engine/}: NumPy + SciPy)}] {};
+  \end{scope}
+
+  % Flechas
+  \draw[arr] (ed) -- (mw);
+  \draw[arr] (mw) -- (vp);
+  \draw[arr] (vp) -- (ip);
+  \draw[arr, cobalt] (mw.east) -- node[above,sloped,font=\scriptsize\color{cobalt}]{\code{RibbonGraph}} (models.north west);
+  \draw[arr, cobalt] (models.south west) -- node[below,sloped,font=\scriptsize\color{cobalt}]{\code{Surface3DData}} (vp.east);
+  \draw[arr, navy] (models.north east) -- (comb.west);
+  \draw[arr, navy] (comb) -- (conf);
+  \draw[arr, navy] (conf) -- (solv);
+  \draw[arr, navy] (solv) -- (surf);
+  \draw[arr, navy] (surf.west) -- (models.south east);
+\end{tikzpicture}%
+}
+\caption{Arquitectura desacoplada de \textbf{Dessin Belyi Studio}. La frontera entre \code{gui/} y \code{belyi\_engine/} se articula exclusivamente a través de las estructuras inmutables de \code{models.py} y la función \code{analyze\_dessin}.}
+\label{fig:arquitectura}
+\end{figure}
+
+\subsection{Contrato de Datos Puros: \texorpdfstring{\code{belyi\_engine/models.py}}{belyi\_engine/models.py}}
+
+Todas las comunicaciones entre módulos se tipan mediante ocho \code{@dataclass} puras (Tabla~\ref{tab:models}).
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+\textbf{Clase} & \textbf{Campos principales} & \textbf{Rol en la tubería} \\
+\midrule
+\code{Vertex2D}, \code{Edge2D} & \code{vid, x, y, color}; \code{eid, white\_id, black\_id, curve\_offset} & Primitivas geométricas de un grafo bipartito en el plano 2D con aristas múltiples curvadas. \\
+\code{RibbonGraph} & \code{vertices, edges, explicit\_cyclic\_*}, \code{sigma\_0\_override, sigma\_1\_override, name} & Entrada universal del motor; soporta deducción angular 2D o permutaciones explícitas para $g \ge 1$. \\
+\code{DessinInvariants} & \code{degree, genus, euler\_char, sigma\_0/1/inf}, \code{passport\_*, monodromy\_order, automorphism\_order}, \code{is\_regular/uniform/clean/tree, triangle\_type} & Conjunto completo de invariantes de la categoría de Galois $\FinSet_{\widehat{F}_2}$ y grupo triangular $\Gamma_{n,m,l}$. \\
+\code{SubdividedMesh} & \code{n\_vertices, triangles (F,3), twin (3F,)}, \code{tri\_is\_shaded, white/black/face\_vids}, \code{dessin\_edge\_chains, ray\_zero/one\_chains} & $\Delta$-complejo equilátero subdividido $\mathcal{T}_k(\mathcal{D})$ con adyacencia exacta de semiaristas. \\
+\code{BelyiEstimate} & \code{genus, method, converged, residual, formula\_str}, \code{poly\_num/den, mesh\_z} ($g=0$); \code{tau, j\_invariant, g2, g3, mesh\_uv} ($g=1$); \code{period\_matrix, hyperbolic\_area} ($g \ge 2$) & Estimación numérica completa del par de Belyi $(S, \beta)$ y sus coordenadas conformes sobre la malla. \\
+\code{Surface3DData} & \code{genus, vertices (V,3), faces (F,3), normals (V,3)}, \code{face\_is\_shaded, dessin/ray\_*\_polylines}, \code{white/black/face\_pts} & Geometría 3D en precisión \code{float32}/\code{int32} lista para ser consumida directamente por VisPy OpenGL. \\
+\code{AnalysisResult} & \code{invariants, mesh, belyi, surface\_3d} & Paquete agregado retornado por \code{analyze\_dessin} hacia la ventana principal. \\
+\bottomrule
+\end{tabular}
+\caption{Resumen formal de las estructuras de datos puras definidas en \code{belyi\_engine/models.py}.}
+\label{tab:models}
+\end{table}
+
+\subsection{Documentación Módulo por Módulo del Motor (\texorpdfstring{\code{belyi\_engine/}}{belyi\_engine/})}
+
+\paragraph{1. \code{belyi\_engine/\_\_init\_\_.py} ($43$ líneas).}
+Exporta la API pública del motor y define la fachada principal:
+\begin{lstlisting}
+def analyze_dessin(graph: RibbonGraph, subdivision_level: int = 3) -> AnalysisResult
+\end{lstlisting}
+Orquesta secuencialmente \code{analyze\_combinatorics}, \code{build\_subdivided\_triangulation} (ajustando automáticamente \code{eff\_sub = 2} cuando $N \ge 12$ para garantizar interactividad en tiempo real), \code{estimate\_belyi\_pair} y \code{build\_surface\_3d}.
+
+\paragraph{2. \code{belyi\_engine/combinatorics.py} ($504$ líneas).}
+Implementa la aritmética de permutaciones en $\Sigma_N$ y la construcción del $\Delta$-complejo $\mathcal{T}_k(\mathcal{D})$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1.5pt]
+  \item \code{perm\_from\_cycles}, \code{perm\_compose}, \code{perm\_invert}, \code{perm\_to\_cycles}: operaciones exactas en representación $0$-indexada con convención $(\sigma_1 \circ \sigma_0)(e) = \sigma_1(\sigma_0(e))$.
+  \item \code{extract\_permutations(graph)}: valida bipartitismo y extrae $(\sigma_0,\sigma_1)$ por orden angular tangente de las aristas de Bézier (o usa \code{sigma\_*\_override} / \code{explicit\_cyclic\_*}).
+  \item \code{connected\_components}, \code{compute\_automorphism\_order} ($O(N^2)$) y \code{compute\_monodromy\_order} (cierre por BFS del subgrupo $\langle \sigma_0, \sigma_1 \rangle \le \Sigma_N$ con cota \code{limit=30000}).
+  \item \code{analyze\_combinatorics(graph)}: verifica conexidad, calcula género por~\eqref{eq:genus}, pasaporte, regularidad ($|\Aut| = N$), uniformidad, limpieza ($\max d_j^\bullet \le 2$), tipo triangular $(n,m,l)$ y geometría.
+  \item \code{build\_subdivided\_triangulation(n, s0, s1, subdivision\_level)}: genera los $2N$ triángulos base y realiza \code{subdivision\_level} pasos de subdivisión $1$-a-$4$ manteniendo exactos el vector \code{twin} y las cadenas de aristas originales.
+\end{itemize}
+
+\paragraph{3. \code{belyi\_engine/conformal.py} ($586$ líneas).}
+Implementa el cálculo exterior discreto y la teoría de Hodge sobre la malla equilátera:
+\begin{itemize}[leftmargin=1.8em,itemsep=1.5pt]
+  \item \code{build\_edge\_structures(mesh)}: construye el conjunto de aristas topológicas a partir de pares gemelos $\{h, \code{twin}[h]\}$, la matriz dispersa de incidencia $d_0 \in \{-1,0,1\}^{|E|\times |V|}$ y las tablas cara-arista.
+  \item \code{tree\_cotree\_cocycles(...)}: descomposición de Eppstein $(T, T^*, G)$ devolviendo los $2g$ cociclos cerrados fundamentales en $\ker d_1$.
+  \item \code{wedge\_product\_matrix(forms, tri\_edges, tri\_signs)}: evalúa el apareamiento antisimétrico entero $W_{ij} = \int_S \eta_i \wedge \eta_j$.
+  \item \code{symplectic\_reduction\_int(W\_float)}: reducción exacta de Frobenius--Darboux sobre $\Z$ mediante algoritmo de Euclides extendido, produciendo $M \in \mathrm{GL}_{2g}(\Z)$ con $M W M^\top = J_{2g}$.
+  \item \code{compute\_harmonic\_basis\_and\_periods(mesh, genus)}: proyecta los cociclos a formas armónicas mediante \code{spsolve}, aplica reducción simpléctica y calcula la matriz de períodos $\Omega \in \HH_g$ por la media geométrica simpléctica~\eqref{eq:symp_gmean}.
+  \item \code{integrate\_torus\_coordinates(mesh, harm\_data)}: integra $(\alpha_1, \beta_1)$ sobre un árbol generador para obtener $(u, v) \in [0,1)^2$ en vértices, triángulos y cadenas del toro ($g=1$).
+  \item \code{conformal\_sphere\_flatten\_genus0(mesh, inf\_vid)}: aplanamiento armónico/conforme en género $0$ con expansión automática por \code{mesh.twin} y ecuación armónica auxiliar $L(1/z)=0$ para caras de grado $1$.
+\end{itemize}
+
+\paragraph{4. \code{belyi\_engine/belyi\_solver.py} ($558$ líneas) y \code{belyi\_engine/uniformization.py} ($1\,270$ líneas).}
+Traducen los datos conformes e hiperbólicos en el objeto \code{BelyiEstimate}:
+\begin{itemize}[leftmargin=1.8em,itemsep=1.5pt]
+  \item \code{solve\_genus0\_belyi(inv, mesh)} y \code{\_harmonic\_snap\_genus0}: inicialización conforme + optimización Levenberg--Marquardt sobre~\eqref{eq:belyi_poly} + ajuste armónico de la malla en $\C \cup \{\infty\}$ y formateo algebraico factorizado de $\beta(z)$.
+  \item \code{reduce\_tau\_sl2z(tau)}, \code{eisenstein\_and\_j(tau, n\_terms=24)} y \code{solve\_genus1\_belyi(inv, mesh)}: reducción al dominio fundamental de $\PSL(2,\Z)$ y evaluación de $E_4, E_6, g_2, g_3, j(\tau)$.
+  \item \code{uniformize\_hyperbolic\_belyi(inv)} (en \code{uniformization.py}): construye $\Delta(n,m,l) \subset \DD$, el dominio minimax $\mathcal{F}_K$, los generadores fuchsianos en $\mathrm{PSU}(1,1)$, la colocación ponderada por Petersson con radio de Hardy adaptativo~\eqref{eq:kmsv_colloc}, el análisis de automorfismos y cocientes de Galois \code{\_compute\_automorphisms\_and\_quotients} (Guillot, Prop.~3.15~\cite{guillot2014}) con diagonalización isotípica sobre $H^0(\Omega^1)$, la reducción simpléctica entera para $\Omega \in \HH_g$, la extracción hiperelíptica universal \code{\_extract\_hyperelliptic\_xy} + \code{\_fit\_and\_normalize\_hyperelliptic\_general} ($g \ge 2$) y la recuperación de cuárticas planas trinomiales y $\beta([X:Y:Z])$ en \code{\_fit\_canonical\_g3}.
+  \item \code{solve\_higher\_genus\_belyi(inv, mesh)} y \code{estimate\_belyi\_pair(inv, mesh)}: invocan la uniformización KMSV como estimador principal en $g \ge 2$ (con respaldo discreto de Hodge) y despachan por género.
+\end{itemize}
+
+\paragraph{5. \code{belyi\_engine/surface\_builder.py} ($2\,894$ líneas).}
+Construye la geometría 3D suave (\code{Surface3DData}) para todo género $g \ge 0$:
+\begin{itemize}[leftmargin=1.8em,itemsep=1.5pt]
+  \item \code{\_build\_sphere\_g0}: proyección estereográfica, suavizado tangencial, subdivisión esférica y muestreo geodésico de cadenas.
+  \item \code{\_torus\_point\_normal} y \code{\_build\_torus\_g1}: desenvolvimiento periódico por triángulo, subdivisión plana hasta $\ge 5\,000$ triángulos y evaluación analítica exacta sobre el toro $\TT^2$.
+  \item \code{LinearChainGenusGSurface(g)}, \code{\_get\_smoothed\_hyperelliptic\_quadrant}, \code{\_mobius\_circle\_to\_unit} y \code{\_build\_conformal\_hyperelliptic\_genus\_g}: teselación $100\%$ conforme de cuatro cuadrantes con reflexión de Schwarz $u \mapsto 1/\bar{u}$ para toda curva hiperelíptica concíclica de género $g \ge 2$.
+  \item \code{SmoothGenusGSurface(g)} y \code{\_combinatorial\_canonical\_4g\_tutte}: superficie implícita $C^\infty$~\eqref{eq:lse_surface}, canonicación combinatoria exacta con subdivisión dinámica de cuerdas, acortamiento geodésico en anillo ($3$ barridos), un único embebido armónico de Tutte en $P_{4g}^{\mathrm{can}}$, \emph{Marching Triangles} y mapa $\Phi_g$ de toro perforado cizallado (con respaldo geométrico \code{MVC} para hojas de valencia $1$).
+  \item \code{build\_surface\_3d(inv, mesh, est)}: despachador por género hacia $\SSp^2$, $\TT^2$, cadena hiperelíptica conforme o $M_g$.
+\end{itemize}
+
+\paragraph{6. \code{belyi\_engine/presets.py} ($313$ líneas).}
+Define la galería reproducible de $16$ \emph{dessins} clásicos ($g = 0, 1, 2, 3, 4$) mediante \code{get\_presets()}, incluyendo árboles regulares y no regulares, $j_{\mathrm{norm}}$, el par quiral $f_\pm$ sobre $\Q(i)$, toros hexagonal y cuadrado, la órbita de Galois $C_\pm$ sobre $\Q(\sqrt{2})$, la doble dona hiperelíptica $y^2 = x^6 - 1$ ($g=2$), la cuártica de Klein $X^3Y+XZ^3+Y^3Z=0$ ($g=3$), la cuártica de Fermat $K_{4,4}$ ($X^4+Y^4+Z^4=0$, $g=3$), la triple dona hiperelíptica $y^2 = x^8 - 1$ ($g=3$) y la cuádruple dona hiperelíptica $y^2 = x^{10} - 1$ ($g=4$).
+
+\subsection{Documentación Módulo por Módulo de la Capa Gráfica (\texorpdfstring{\code{gui/}}{gui/})}
+
+\paragraph{1. \code{gui/graph\_editor.py} ($474$ líneas).}
+Lienzo interactivo 2D basado en \code{QGraphicsView} / \code{QGraphicsScene}:
+\begin{itemize}[leftmargin=1.8em,itemsep=1.5pt]
+  \item \code{VertexItem} y \code{EdgeItem}: representación visual de vértices $\circ/\bullet$ y aristas cuadráticas de Bézier con etiquetas numéricas $1\dots N$; las aristas paralelas entre un mismo par $(\circ,\bullet)$ se separan automáticamente mediante \code{curve\_offset}.
+  \item \code{RibbonGraphEditor}: cinco modos interactivos (\code{MODE\_ADD\_WHITE}, \code{MODE\_ADD\_BLACK}, \code{MODE\_ADD\_EDGE}, \code{MODE\_MOVE}, \code{MODE\_DELETE}), validación bipartita en tiempo real, \code{load\_ribbon\_graph} (incluyendo generación automática de \emph{layout} bipartito cuando el grafo proviene solo de permutaciones) y \code{export\_ribbon\_graph}.
+  \item \code{PermutationDialog}, \code{parse\_cycle\_string}, \code{format\_cycles}: diálogo modal para introducir y validar directamente pares $(\sigma_0,\sigma_1)$ en notación de ciclos disjuntos, indispensable para grafos de género $g \ge 1$ con embebimientos no planares.
+\end{itemize}
+
+\paragraph{2. \code{gui/viewport\_3d.py} ($457$ líneas).}
+Visor OpenGL embebido (\code{TessellationViewport3D}) sobre VisPy \code{SceneCanvas} con cámara orbital \code{TurntableCamera}.
+
+\begin{observacion}[Eliminación de fallos OpenGL en Windows mediante arquitectura 100\% \code{GL\_TRIANGLES}]
+En pruebas interactivas sobre Windows OpenGL con VisPy~0.16, el uso de \code{scene.visuals.Line} (\code{\_GLLineVisual}, que invoca \code{glDrawArrays(GL\_LINES)} con anchos de línea $> 1$) desencadenaba una violación de acceso nativa (\code{OSError: access violation reading 0x2C}) al arrastrar la cámara o cambiar de superficie de género $g \ge 1$, abortando el renderizado de todas las capas siguientes. Para erradicar este fallo de raíz y elevar la calidad visual, \code{viewport\_3d.py} renderiza \textbf{todas} las primitivas exclusivamente como mallas triangulares (\code{scene.visuals.Mesh}):
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item \code{\_build\_tubes\_mesh(polylines, radius, n\_sides)}: construye tubos cilíndricos 3D vectorizados en NumPy con marcos ortonormales $(t, u, v)$, solapamiento de extremos ($0.45r$) para cerrar vértices y normales cilíndricas exactas.
+  \item \code{\_unit\_uv\_sphere} y \code{\_build\_instanced\_mesh}: instancian esferas UV brillantes para vértices blancos/negros y octaedros para centros de caras.
+  \item \code{\_configure\_studio\_lighting}: fija la iluminación de estudio en espacio de cámara (\code{light\_dir=(6,5,-10)}, ambiente $0.48$, difusa $0.68$, especular $0.30$) y aplica \code{polygon\_offset=(2.0, 2.0)} sobre la superficie principal.
+  \item \code{render\_to\_image()}: lee directamente el \emph{framebuffer} hardware de $24$ bits de profundidad mediante \code{grabFramebuffer()}, evitando cuantización $z$ en capturas PNG exportadas.
+\end{itemize}
+\end{observacion}
+
+\paragraph{3. \code{gui/info\_panel.py} ($123$ líneas) y \code{gui/main\_window.py} ($398$ líneas).}
+\code{MathInspectorPanel} formatea las cuatro secciones del inspector (invariantes de Galois, ciclos de monodromía, estimación del par de Belyi y estadísticas de la malla 3D). \code{MainWindow} ensambla el \code{QSplitter} de tres paneles con tema oscuro, conecta los conmutadores de capas visuales (\code{Teselación $\HH^\pm$}, \code{Grafo $\mathcal{D}$}, \code{Rayos reales}, \code{Vértices $\circ/\bullet$}, \code{Centros $\times$}, \code{Malla}, \code{Auto-rotar}), gestiona la exportación PNG y ejecuta \code{analyze\_dessin} en segundo plano con \code{BelyiWorker(QThread)} y bandera de encolado \code{\_pending\_recompute}.
+
+\paragraph{4. \code{main.py} ($23$ líneas) y \code{tests/test\_engine.py} ($125$ líneas).}
+\code{main.py} instancia \code{QApplication} y lanza \code{MainWindow}. \code{tests/test\_engine.py} valida automáticamente los $16$ presets ($g=0,1,2,3,4$) más $2$ casos personalizados de género $2$ no regulares/con hojas, verificando invariantes combinatorios, precisión de $g=0,1$, recuperación algebraica por uniformización KMSV en $g=2,3,4$ ($y^2=x^6-1$, $y^2=x^8-1$, $y^2=x^{10}-1$, $X^3Y+XZ^3+Y^3Z=0$ con $\beta=-X^2Y/Z^3$, y $X^4+Y^4+Z^4=0$ con $\beta=-Z^4/Y^4$), normalidad exacta ($\|\mathbf{n}_i\| = 1$) y orientación exterior de todas las superficies 3D.
+
+% ===========================================================================
+% SECCIÓN 6: EXPERIMENTOS NUMÉRICOS Y GALERÍA 3D
+% ===========================================================================
+\section{Validación Experimental, Benchmarks y Galería 3D}
+\label{sec:experimentos}
+
+\subsection{Resultados Numéricos y Tiempos de Ejecución}
+
+La Tabla~\ref{tab:benchmarks} presenta los resultados exactos obtenidos al ejecutar \code{analyze\_dessin(g, subdivision\_level=3)} sobre los $16$ ejemplos predefinidos ($g = 0, 1, 2, 3, 4$) más el grafo bipartito completo no planar $K_{3,3}$ y dos casos no regulares de género $2$ (estación Windows 64-bit, Python~3.14, NumPy~2.4.4, SciPy~1.18.1).
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccrrl@{}}
+\toprule
+\textbf{Ejemplo (\emph{dessin})} & $g$ & $N$ & $|\Mon|$ & $|\Aut|$ & $\Gamma_{n,m,l}$ & \textbf{Residuo} & \textbf{Triáng.} & \textbf{Tiempo} & \textbf{Invariante / Fórmula estimada} \\
+\midrule
+Estrella $z^4$ & $0$ & $4$ & $4$ & $4$ & $(4,1,4)$ & $2.0\times 10^{-17}$ & $2\,048$ & $19.3$\,ms & $\beta(z) = z^4$ \\
+Árbol en Y & $0$ & $4$ & $24$ & $1$ & $(3,2,4)$ & $1.0\times 10^{-16}$ & $2\,048$ & $17.9$\,ms & $-\frac{256}{27}z^3(z-1)$ \\
+Cadena $N=4$ & $0$ & $4$ & $8$ & $2$ & $(2,2,4)$ & $6.9\times 10^{-18}$ & $2\,048$ & $17.1$\,ms & $16\,z^2(z-1)^2$ \\
+Cuchara & $0$ & $3$ & $6$ & $1$ & $(3,2,2)$ & $0.0\times 10^{0}$ & $1\,536$ & $14.3$\,ms & $\frac{4}{27}z^3/(z-1)$ \\
+Normalización $j_{\mathrm{norm}}$ & $0$ & $6$ & $6$ & $6$ & $(3,2,2)$ & $9.1\times 10^{-16}$ & $3\,072$ & $25.2$\,ms & $-\frac{4}{9}\frac{z^3(z-1)^3}{(z^2-z+1/3)^2}$ \\
+Árbol quiral $f_+$ & $0$ & $6$ & $720$ & $1$ & $(6,3,6)$ & $1.4\times 10^{-16}$ & $3\,072$ & $39.2$\,ms & $c_+ z^3(z-1)^2(z-a_+)$, $a_+=0.64+0.48i$ \\
+Árbol quiral $f_-$ & $0$ & $6$ & $720$ & $1$ & $(6,3,6)$ & $6.9\times 10^{-16}$ & $3\,072$ & $33.4$\,ms & $c_- z^3(z-1)^2(z-a_-)$, $a_-=0.64-0.48i$ \\
+\midrule
+Toro hexagonal & $1$ & $6$ & $6$ & $6$ & $(3,2,6)$ & $0.0\times 10^{0}$ & $12\,288$ & $26.4$\,ms & $\tau=0.5000+0.8660i,\; j=0.00$ \\
+Toro cuadrado & $1$ & $4$ & $4$ & $4$ & $(4,2,4)$ & $0.0\times 10^{0}$ & $8\,192$ & $11.8$\,ms & $\tau=1.0000i,\; j=1728.00$ \\
+Toro Galois $C_+$ & $1$ & $8$ & $64$ & $2$ & $(4,8,4)$ & $0.0\times 10^{0}$ & $16\,384$ & $23.2$\,ms & $\tau=1.2187i,\; j=2957.7$ (exacto $2975.1$) \\
+Toro Galois $C_-$ & $1$ & $8$ & $64$ & $2$ & $(4,8,4)$ & $2.1\times 10^{-16}$ & $16\,384$ & $21.2$\,ms & $\tau=1.0830i,\; j=1891.8$ (exacto $1888.9$) \\
+Grafo $K_{3,3}$ (2D) & $1$ & $9$ & $9$ & $9$ & $(3,3,3)$ & $0.0\times 10^{0}$ & $18\,432$ & $24.3$\,ms & $\tau=0.5000+0.8660i,\; j=0.00$ \\
+\midrule
+Doble dona $y^2=x^6-1$ & $2$ & $12$ & $12$ & $12$ & $(6,2,6)$ & $1.4\times 10^{-13}$ & $28\,784$ & $1.98$\,s & $y^2=x^6-1,\; \beta=x^6$ (conforme 4-cuadr.) \\
+Cuártica de Klein & $3$ & $7$ & $7$ & $7$ & $(7,7,7)$ & $7.0\times 10^{-12}$ & $21\,422$ & $2.79$\,s & $X^3Y+XZ^3+Y^3Z=0,\; \beta=-X^2Y/Z^3$ \\
+Cuártica de Fermat $K_{4,4}$ & $3$ & $16$ & $16$ & $16$ & $(4,4,4)$ & $7.2\times 10^{-14}$ & $23\,370$ & $1.53$\,s & $X^4+Y^4+Z^4=0,\; \beta=-Z^4/Y^4$ \\
+Triple dona $y^2=x^8-1$ & $3$ & $16$ & $16$ & $16$ & $(8,2,8)$ & $3.1\times 10^{-11}$ & $42\,200$ & $4.24$\,s & $y^2=x^8-1,\; \beta=x^8$ (conforme $g=3$) \\
+Cuádruple dona $y^2=x^{10}-1$ & $4$ & $20$ & $20$ & $20$ & $(10,2,10)$ & $5.3\times 10^{-11}$ & $50\,232$ & $6.65$\,s & $y^2=x^{10}-1,\; \beta=x^{10}$ (conforme $g=4$) \\
+Mínimo $g=2$ ($N=5$) & $2$ & $5$ & $5$ & $5$ & $(5,5,5)$ & $3.3\times 10^{-16}$ & $15\,220$ & $0.30$\,s & $y^2=x^5-1$ (err.\ $8.8\times 10^{-16}$) \\
+Hoja $g=2$ (no unif.) & $2$ & $6$ & $60$ & $1$ & $(6,5,6)$ & $1.1\times 10^{-15}$ & $15\,440$ & $0.32$\,s & $y^2=P_6(x)$ exacto (err.\ $1.8\times 10^{-15}$) \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Benchmarks completos del motor \code{belyi\_engine} en los $16$ presets ($g=0,1,2,3,4$), $K_{3,3}$ y dos casos no planares adicionales de género $2$. Los tiempos incluyen combinatoria, uniformización/resolución de Belyi y generación de malla 3D.}
+\label{tab:benchmarks}
+\end{table}
+
+Destacan tres observaciones clave:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Separación de órbitas de Galois:} en género $0$, el optimizador recupera sin conocimiento previo las raíces conjugadas complejas exactas $a_\pm = \frac{16 \pm 12i}{25} = 0.64 \pm 0.48i$ y los factores $c_\pm = -7.25 \pm 69.5i$ del par quiral sobre $\Q(i)$. En género $1$, distingue nítidamente las curvas conjugadas $C_\pm$ sobre $\Q(\sqrt{2})$ con error relativo en $j(E)$ inferior al $0.6\%$.
+  \item \textbf{Recuperación algebraica exacta en géneros $g = 2, 3, 4$ vía uniformización KMSV + cocientes de Guillot:} a partir únicamente de $(\sigma_0,\sigma_1)$, la colocación con radio de Hardy adaptativo~\eqref{eq:kmsv_colloc} y la diagonalización por $\Aut(\mathcal{D})$ recuperan automáticamente las curvas hiperelípticas $y^2 = x^6 - 1$ ($\beta = x^6$, $g=2$), $y^2 = x^8 - 1$ ($\beta = x^8$, $g=3$) y $y^2 = x^{10} - 1$ ($\beta = x^{10}$, $g=4$), así como las dos cuárticas planas trinomiales canónicas en $g = 3$: la cuártica de Klein $X^3Y + XZ^3 + Y^3Z = 0$ ($\beta = -X^2Y/Z^3$, SVD $6.98\times 10^{-12}$) y la cuártica de Fermat $K_{4,4}$, $X^4 + Y^4 + Z^4 = 0$ ($\beta = -Z^4/Y^4$, simetría de Riemann $7.15\times 10^{-14}$).
+  \item \textbf{Interactividad en tiempo real:} todos los casos de $g = 0, 1$ se resuelven en $11$--$35$\,ms, y las superficies hiperbólicas de $g = 2, 3, 4$ con uniformización KMSV completa, recuperación algebraica y malla 3D de alta resolución ($21\,000$--$50\,000$ triángulos) se resuelven en $1.5$--$6.6$\,s.
+\end{enumerate}
+
+\subsection{Galería Visual Generada por Dessin Belyi Studio}
+
+Las Figuras~\ref{fig:app_gui}, \ref{fig:galeria_g01} y~\ref{fig:galeria_g23} muestran capturas reales generadas directamente desde la aplicación con el renderizador de tubos y esferas 3D.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{figuras/fig_app_gui.png}
+\caption{Interfaz completa de \textbf{Dessin Belyi Studio} mostrando el toro hexagonal regular $\Gamma_{3,2,6}$ ($y^2 = x^3 - 1$, $g=1$, $j=0$): editor 2D a la izquierda, visor OpenGL 3D en el centro e inspector de categorías de Galois y par de Belyi a la derecha.}
+\label{fig:app_gui}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.31\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figuras/fig_g0_jnorm.png}
+  \caption{$j_{\mathrm{norm}}$ ($g=0$, $\Sigma_3$)}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.31\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figuras/fig_g0_chiral.png}
+  \caption{Árbol quiral $f_+$ ($g=0$, $\Q(i)$)}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.31\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figuras/fig_g1_hex.png}
+  \caption{Toro hexagonal ($g=1$, $j=0$)}
+\end{subfigure}\\[0.8em]
+\begin{subfigure}[b]{0.42\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figuras/fig_g1_galois.png}
+  \caption{Toro Galois $C_+$ ($g=1$, $j = 2432+384\sqrt{2}$)}
+\end{subfigure}\hspace{1.2cm}
+\begin{subfigure}[b]{0.42\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figuras/fig_g1_k33.png}
+  \caption{$K_{3,3}$ dibujado en 2D ($g=1$, $\Gamma_{3,3,3}$, $j=0$)}
+\end{subfigure}
+\caption{Teselaciones bipartitas $\mathcal{T}(\mathcal{D})$ ($\HH^+$ en blanco porcelana, $\HH^-$ en azul cobalto), tubos dorados de $\mathcal{D}$ y esferas 3D de vértices en género $0$ (esfera $\SSp^2$) y género $1$ (toro $\TT^2$).}
+\label{fig:galeria_g01}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.31\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figuras/fig_g2_double.png}
+  \caption{Doble dona $\Gamma_{6,2,6}$: $y^2 = x^6 - 1$ ($g=2$)}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.31\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figuras/fig_g3_klein.png}
+  \caption{Cuártica de Klein ($g=3$, $\beta = -X^2Y/Z^3$)}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.31\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figuras/fig_g3_fermat.png}
+  \caption{Cuártica de Fermat $K_{4,4}$ ($g=3$, $X^4+Y^4+Z^4=0$)}
+\end{subfigure}\\[0.8em]
+\begin{subfigure}[b]{0.46\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figuras/fig_g3_hyp_x8.png}
+  \caption{Triple dona conforme $\Gamma_{8,2,8}$: $y^2 = x^8 - 1$, $\beta = x^8$ ($g=3$)}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.46\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figuras/fig_g4_hyp_x10.png}
+  \caption{Cuádruple dona conforme $\Gamma_{10,2,10}$: $y^2 = x^{10} - 1$, $\beta = x^{10}$ ($g=4$)}
+\end{subfigure}
+\caption{Superficies hiperbólicas suaves de géneros $g=2, 3, 4$: cadenas lineales hiperelípticas conformes por reflexión de Schwarz en (a), (d) y (e), y tréboles suaves de género $3$ mediante canonicación combinatoria con acortamiento geodésico en anillo para las cuárticas de Klein y Fermat en (b) y (c).}
+\label{fig:galeria_g23}
+\end{figure}
+
+% ===========================================================================
+% SECCIÓN 7: GUÍA DE INSTALACIÓN, EXTENSIÓN Y CONCLUSIONES
+% ===========================================================================
+\section{Despliegue, Extensibilidad y Trabajo Futuro}
+\label{sec:despliegue}
+
+\subsection{Requisitos y Ejecución}
+
+El archivo \code{requirements.txt} especifica las dependencias mínimas: \code{numpy >= 1.26}, \code{scipy >= 1.12}, \code{PyQt6 >= 6.6} y \code{vispy >= 0.14}. Desde la carpeta raíz del proyecto:
+\begin{lstlisting}[language=bash]
+# Ejecutar la aplicación interactiva
+python main.py
+
+# Ejecutar la suite automatizada de pruebas del motor matemático (16 presets g=0..4)
+python tests/test_engine.py
+\end{lstlisting}
+(En Windows con múltiples intérpretes instalados, invocar directamente el binario de Python que contiene el entorno con \code{PyQt6} y \code{vispy}, p.ej.\ \code{C:\textbackslash Users\textbackslash USER\textbackslash AppData\textbackslash Local\textbackslash Python\textbackslash bin\textbackslash python.exe}.)
+
+\subsection{Guía de Extensión}
+
+Gracias al desacoplamiento entre \code{belyi\_engine/} y \code{gui/}:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Añadir nuevos ejemplos:} basta incorporar una función constructora de \code{RibbonGraph} en \code{belyi\_engine/presets.py} y agregarla a la lista de \code{get\_presets()}; aparecerá automáticamente en el selector de la interfaz y en \code{tests/test\_engine.py}.
+  \item \textbf{Uso del motor en modo \emph{headless} / \emph{scripts}:} es posible importar \code{analyze\_dessin} desde cualquier cuaderno Jupyter o \emph{script} de cálculo por lotes sin inicializar Qt ni OpenGL.
+  \item \textbf{Sustitución del renderizador:} cualquier otro \emph{backend} gráfico (WebGL, Blender, exportador \code{.obj}/\code{.glb}) solo necesita consumir el \code{dataclass} \code{Surface3DData}.
+\end{itemize}
+
+\subsection{Conclusiones y Líneas Futuras}
+
+\textbf{Dessin Belyi Studio} demuestra que el puente conceptual de Grothendieck —desde los cubrientes finitos y la categoría de Galois $\FinSet_{\widehat{F}_2}$ hasta las superficies de Riemann compactas, su uniformización hiperbólica y sus teselaciones bipartitas— puede materializarse en un entorno interactivo en tiempo real, matemáticamente fiel y visualmente limpio. Como extensiones naturales de investigación y desarrollo se plantean: (i) la recuperación algebraica general de funciones de Belyi $\beta$ arbitrarias (no necesariamente factorizables por la involución hiperelíptica) y modelos explícitos en género $g \ge 3$ mediante refinamiento de Newton sobre las relaciones de la curva canónica; (ii) una vista interactiva dual en el disco de Poincaré $\DD$ con el dominio fundamental hiperbólico $\mathcal{F}_K$ de $\Gamma_{n,m,l}$; y (iii) la exportación de las donas teseladas a formatos 3D estándar (\code{.obj}/\code{.glb}) listos para impresión 3D a color.
+
+% ===========================================================================
+% BIBLIOGRAFÍA
+% ===========================================================================
+\begin{thebibliography}{10}
+
+\bibitem{belyi1979}
+G.~V. Belyi, \emph{On Galois extensions of a maximal cyclotomic field}, Izvestiya Akademii Nauk SSSR, Seriya Matematicheskaya \textbf{43} (1979), no.~2, 267--276.
+
+\bibitem{brahana1921}
+H.~R. Brahana, \emph{Systems of circuits on two-dimensional manifolds}, Annals of Mathematics \textbf{23} (1921), no.~2, 144--168.
+
+\bibitem{eppstein2003}
+D.~Eppstein, \emph{Dynamic generators of topologically embedded graphs}, Proceedings of the 14th Annual ACM-SIAM Symposium on Discrete Algorithms (SODA), 2003, pp.~599--608.
+
+\bibitem{floater2003}
+M.~S. Floater, \emph{Mean value coordinates}, Computer Aided Geometric Design \textbf{20} (2003), no.~1, 19--27.
+
+\bibitem{girondo2012}
+E.~Girondo y G.~González-Diez, \emph{Introduction to Compact Riemann Surfaces and Dessins d'Enfants}, London Mathematical Society Student Texts, vol.~79, Cambridge University Press, 2012.
+
+\bibitem{sga1}
+A.~Grothendieck, \emph{Revêtements Étales et Groupe Fondamental (SGA 1)}, Lecture Notes in Mathematics, vol.~224, Springer-Verlag, 1971.
+
+\bibitem{grothendieck1984}
+A.~Grothendieck, \emph{Esquisse d'un Programme}, 1984; publicado en \emph{Geometric Galois Actions 1} (L.~Schneps y P.~Lochak, eds.), LMS Lecture Note Series \textbf{242}, Cambridge University Press, 1997, pp.~5--48.
+
+\bibitem{guillot2014}
+P.~Guillot, \emph{An elementary approach to dessins d'enfants and the Grothendieck--Teichmüller group}, Enseign. Math. \textbf{60} (2014), no.~3--4, 293--375, \texttt{arXiv:1309.1968v2}.
+
+\bibitem{klug2014}
+M.~Klug, M.~Musty, S.~Schiavone y J.~Voight, \emph{Numerical calculation of three-point branched covers of the projective line}, LMS Journal of Computation and Mathematics \textbf{17} (2014), no.~1, 379--430.
+
+\bibitem{lando2004}
+S.~K. Lando y A.~K. Zvonkin, \emph{Graphs on Surfaces and Their Applications}, Encyclopaedia of Mathematical Sciences, vol.~141, Springer-Verlag, 2004.
+
+\bibitem{szamuely2009}
+T.~Szamuely, \emph{Galois Groups and Fundamental Groups}, Cambridge Studies in Advanced Mathematics, vol.~117, Cambridge University Press, 2009.
+
+\end{thebibliography}
+
+\end{document}
