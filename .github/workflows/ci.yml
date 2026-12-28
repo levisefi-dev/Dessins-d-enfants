@@ -47,4 +47,15 @@ jobs:
           EOF
 
       - name: Run automated engine test suite (16 presets g=0..4 + custom g=2)
-        run: python tests/test_engine.py
+        run: |
+          python - <<'EOF'
+          import sys, traceback
+          from tests.test_engine import run_all_tests
+          try:
+              run_all_tests()
+          except Exception as exc:
+              traceback.print_exc()
+              msg = f"{type(exc).__name__}: {exc}".replace("\n", " | ")
+              print(f"::error title=test_engine failure::{msg}")
+              sys.exit(1)
+          EOF
