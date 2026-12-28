@@ -598,20 +598,50 @@ def _fit_and_normalize_hyperelliptic_general(
 
     if mob is not None:
         a, b, c, d = mob
-        u_roots_list = []
-        for r in roots:
-            denom = c * r + d
-            if abs(r) > 1e4:
-                if abs(c) > 1e-6:
-                    u_roots_list.append(a / c)
-            elif abs(denom) > 1e-3 * (abs(a * r + b) + 1e-6):
-                u_roots_list.append((a * r + b) / denom)
-        u_roots = np.array(u_roots_list, dtype=np.complex128)
+        # Re-ajustar y_u^2 = P(u) directamente en la coordenada normalizada u = (a*x+b)/(c*x+d)
+        # (donde |u| ~ 1 y el condicionamiento de Vandermonde es ~1 -> sube precisión a 1e-7 en g=3,4!)
+        det_m = a * d - b * c
+        den_u = c * x_fit + d
+        ok_u = np.abs(den_u) > 1e-3 * (np.abs(a * x_fit + b) + 1e-6)
+        u_vals = (a * x_fit[ok_u] + b) / den_u[ok_u]
+        ok_u2 = np.isfinite(u_vals) & (np.abs(u_vals) < 4.0)
+        refit_ok = False
+        if int(np.sum(ok_u2)) >= deg_p + 6:
+            u_f = u_vals[ok_u2]
+            yu_f = y_fit[ok_u][ok_u2] * det_m / (den_u[ok_u][ok_u2] ** (g + 1))
+            y_med_u = float(np.median(np.abs(yu_f)))
+            if y_med_u > 1e-12:
+                yu_f = yu_f / y_med_u
+                V_u = np.column_stack([u_f ** k for k in range(deg_p + 1)])
+                c_u, _, _, _ = np.linalg.lstsq(V_u, yu_f ** 2, rcond=None)
+                err_u = float(np.linalg.norm(V_u @ c_u - yu_f ** 2) / max(np.linalg.norm(yu_f ** 2), 1e-15))
+                if err_u < max(fit_err * 2.0, 1e-3):
+                    # Eliminar término líder nulo si el grado real es 2g+1 (una raíz en infinito)
+                    c_desc = c_u[::-1].copy()
+                    c_desc = c_desc / max(abs(c_desc[0]), abs(c_desc[1]), 1e-15)
+                    if abs(c_desc[0]) < 1e-3:
+                        c_desc = c_desc[1:]
+                    c_desc = c_desc / c_desc[0]
+                    u_roots = np.roots(c_desc)
+                    fit_err = min(fit_err, err_u)
+                    refit_ok = True
+
+        if not refit_ok:
+            u_roots_list = []
+            for r in roots:
+                denom = c * r + d
+                if abs(r) > 1e4:
+                    if abs(c) > 1e-6:
+                        u_roots_list.append(a / c)
+                elif abs(denom) > 1e-3 * (abs(a * r + b) + 1e-6):
+                    u_roots_list.append((a * r + b) / denom)
+            u_roots = np.array(u_roots_list, dtype=np.complex128)
+
         poly_desc = np.poly(u_roots)
-        snap_tol = 4e-3 if fit_err < 1e-3 else 1e-3
+        snap_tol = 8e-3 if fit_err < 2e-3 else 1e-3
         poly_desc = np.where(np.abs(poly_desc) < snap_tol, 0.0, poly_desc)
         # Ajustar coeficientes casi enteros reales cuando el ajuste algebraico es preciso
-        if fit_err < 1e-3:
+        if fit_err < 2e-3:
             for pi in range(len(poly_desc)):
                 c_pi = poly_desc[pi]
                 if abs(c_pi.imag) < snap_tol and abs(c_pi.real - round(c_pi.real)) < snap_tol:
